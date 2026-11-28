@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { GALLERY_PHOTOS, STEPS } from "../content/pl";
+import { FREQUENCIES, GALLERY_PHOTOS, PRICING, STEPS, type FrequencyId } from "../content/pl";
 import { useReveal } from "../hooks/useMotion";
 import { LEADS_ENABLED } from "../lib/leads";
 import { ArrowUpRight, Asterisk, Logo } from "./Logo";
@@ -68,32 +68,89 @@ export function About() {
   );
 }
 
-/** Без цін: компанія ще не підтвердила прайс → «wycena indywidualna» */
-export function Pricing() {
+/**
+ * Цінник із знижкою за регулярність. Цифри беруться з PRICING (src/content/pl.ts).
+ * Приклад цін показуємо лише в демо: з увімкненими заявками та isExample=true — «wycena indywidualna».
+ */
+export function Pricing({ onChoose }: { onChoose: (f: FrequencyId) => void }) {
   const ref = useReveal<HTMLElement>();
+  const showPrices = !(PRICING.isExample && LEADS_ENABLED);
   const factors = ["Rodzaj usługi", "Powierzchnia w m²", "Stopień zabrudzenia", "Częstotliwość sprzątania"];
+  const price = (f: FrequencyId) => Math.round(PRICING.basePrice * (1 - PRICING.discounts[f] / 100));
+
+  if (!showPrices) {
+    return (
+      <section id="cennik" ref={ref} className="mx-auto max-w-[1440px] scroll-mt-20 px-4 py-20 sm:px-8 lg:px-14 lg:py-28" aria-labelledby="price-title">
+        <div className="grid gap-10 rounded-[2rem] bg-sun p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:p-16">
+          <div>
+            <Title n="05" eyebrow="Cennik" id="price-title">Wycena dopasowana do Ciebie</Title>
+            <p className="reveal mt-5 max-w-md text-ink/80">Każde wnętrze jest inne, dlatego cenę ustalamy indywidualnie. Przy regularnym sprzątaniu zapytaj o rabat.</p>
+            <a href="#formularz" className="reveal mt-8 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-ink px-6 font-bold text-white transition hover:-translate-y-0.5">Zapytaj o wycenę <ArrowUpRight /></a>
+          </div>
+          <div className="reveal">
+            <p className="font-bold">Na cenę wpływają:</p>
+            <ul className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
+              {factors.map((f) => (
+                <li key={f} className="flex items-center gap-3 py-4 text-lg font-semibold"><Asterisk className="h-4 w-4" /> {f}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="cennik" ref={ref} className="mx-auto max-w-[1440px] scroll-mt-20 px-4 py-20 sm:px-8 lg:px-14 lg:py-28" aria-labelledby="price-title">
-      <div className="grid gap-10 rounded-[2rem] bg-sun p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:p-16">
-        <div>
-          <Title n="05" eyebrow="Cennik" id="price-title">Wycena dopasowana do Ciebie</Title>
-          <p className="reveal mt-5 max-w-md text-ink/80">
-            Każde wnętrze jest inne, dlatego cenę ustalamy indywidualnie. Wyślij zapytanie — oddzwonimy z wyceną.
-          </p>
-          <a href="#formularz" className="reveal mt-8 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-ink px-6 font-bold text-white transition hover:-translate-y-0.5">
-            Zapytaj o wycenę <ArrowUpRight />
-          </a>
+      <div className="rounded-[2rem] bg-sun p-6 sm:p-12 lg:p-16">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
+            <Title n="05" eyebrow="Cennik" id="price-title">Im częściej, tym taniej</Title>
+            <p className="reveal mt-5 max-w-xl text-ink/80">
+              Regularne sprzątanie kosztuje mniej za każdą wizytę. Przykład: <strong className="text-ink">{PRICING.packageLabel.toLowerCase()}</strong>, cena za jedną wizytę.
+            </p>
+          </div>
+          {PRICING.isExample && (
+            <p className="reveal rounded-2xl bg-ink px-5 py-3 text-sm font-bold text-white lg:max-w-xs">
+              Przykładowe ceny — ostateczny cennik ustali firma Ravita.
+            </p>
+          )}
         </div>
-        <div className="reveal">
-          <p className="font-bold">Na cenę wpływają:</p>
-          <ul className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
-            {factors.map((f) => (
-              <li key={f} className="flex items-center gap-3 py-4 text-lg font-semibold">
-                <Asterisk className="h-4 w-4" /> {f}
+
+        <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {FREQUENCIES.map((f, i) => {
+            const best = f.id === PRICING.best;
+            const d = PRICING.discounts[f.id];
+            return (
+              <li
+                key={f.id}
+                className={`reveal relative flex flex-col rounded-[1.4rem] p-6 ${best ? "bg-ink text-white" : "bg-white text-ink"}`}
+                style={{ "--delay": `${i * 90}ms` } as CSSProperties}
+              >
+                {best && <span className="absolute -top-3 left-6 rounded-full bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-ink">Najkorzystniej</span>}
+                <h3 className="text-xl font-extrabold">{f.label}</h3>
+                <p className={`mt-1 text-sm font-bold ${d ? "" : "invisible"}`}>
+                  <span className={`rounded-full px-2 py-0.5 ${best ? "bg-sun text-ink" : "bg-sun/60 text-ink"}`}>−{d}%</span>
+                </p>
+                <p className="mt-4 text-[2.6rem] font-extrabold leading-none tracking-[-0.04em]">
+                  {price(f.id)} <span className="text-xl">{PRICING.currency}</span>
+                </p>
+                <p className={`mt-1 text-sm ${best ? "text-white/75" : "text-ink-soft"}`}>
+                  za wizytę{d ? <> · zamiast <s>{PRICING.basePrice} {PRICING.currency}</s></> : null}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onChoose(f.id)}
+                  className={`mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 font-bold transition hover:-translate-y-0.5 ${best ? "bg-sun text-ink" : "bg-ink text-white"}`}
+                  aria-label={`Wybieram: ${f.label}`}
+                >
+                  Wybieram <ArrowUpRight />
+                </button>
               </li>
-            ))}
-          </ul>
-        </div>
+            );
+          })}
+        </ul>
+        <p className="mt-6 text-sm text-ink/75">Ostateczna cena zależy od rodzaju usługi, metrażu i stopnia zabrudzenia. Potwierdzimy ją przed sprzątaniem.</p>
       </div>
     </section>
   );

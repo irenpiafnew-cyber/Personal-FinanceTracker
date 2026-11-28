@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { GALLERY_PHOTOS, SERVICES, type ServiceId } from "../content/pl";
+import { FREQUENCIES, GALLERY_PHOTOS, SERVICES, type FrequencyId, type ServiceId } from "../content/pl";
 import { useReveal } from "../hooks/useMotion";
 import { countsWindows, todayISO, validate, type Errors, type OrderForm } from "../lib/validation";
 import { CallButton } from "./Call";
@@ -131,10 +131,18 @@ export function ContactForm({ form, setForm, onPrivacy }: Props) {
                 <input id="f-phone" name="phone" type="tel" autoComplete="tel" className="field" placeholder="600 123 456" value={form.phone} onChange={(e) => set("phone", e.target.value)} {...err("phone")} />
                 {msg("phone")}
               </div>
-              <div className={countsWindows(form.service) ? "sm:col-span-2" : ""}>
+              <div>
                 <label htmlFor="f-date" className="label">Preferowany termin</label>
                 <input id="f-date" name="date" type="date" min={todayISO()} className="field" value={form.date} onChange={(e) => set("date", e.target.value)} {...err("date")} />
                 {msg("date")}
+              </div>
+              <div>
+                <label htmlFor="f-frequency" className="label">Jak często? <span className="font-normal text-ink-soft">(opcjonalnie)</span></label>
+                <select id="f-frequency" name="frequency" className="field" value={form.frequency} onChange={(e) => set("frequency", e.target.value as FrequencyId | "")} {...err("frequency")}>
+                  <option value="">Jeszcze nie wiem</option>
+                  {FREQUENCIES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+                </select>
+                {msg("frequency")}
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="f-notes" className="label">Dodatkowe informacje <span className="font-normal text-ink-soft">(opcjonalnie)</span></label>

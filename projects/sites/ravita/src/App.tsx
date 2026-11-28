@@ -7,7 +7,7 @@ import { Marquee } from "./components/Marquee";
 import { About, DemoBadge, Footer, Gallery, HowItWorks, PrivacyDialog, Pricing } from "./components/Sections";
 import { Services } from "./components/Services";
 import { MobileActionBar } from "./components/Call";
-import type { ServiceId } from "./content/pl";
+import type { FrequencyId, ServiceId } from "./content/pl";
 import { EMPTY_FORM, type OrderForm } from "./lib/validation";
 
 export default function App() {
@@ -31,6 +31,10 @@ export default function App() {
   };
 
   const onPick = (service: ServiceId) => setForm((f) => ({ ...f, service }));
+  const onFrequency = (frequency: FrequencyId) => {
+    setForm((f) => ({ ...f, frequency }));
+    goToContact("f-service");
+  };
   const openPrivacy = () => privacyRef.current?.showModal();
 
   return (
@@ -43,7 +47,7 @@ export default function App() {
         <CleaningDemo />
         <HowItWorks />
         <About />
-        <Pricing />
+        <Pricing onChoose={onFrequency} />
         <Gallery />
         <ContactForm form={form} setForm={setForm} onPrivacy={openPrivacy} />
       </main>

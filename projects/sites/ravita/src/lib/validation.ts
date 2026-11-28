@@ -1,4 +1,4 @@
-import type { ServiceId } from "../content/pl";
+import { FREQUENCIES, type FrequencyId, type ServiceId } from "../content/pl.js";
 
 export type OrderForm = {
   service: ServiceId | "";
@@ -9,6 +9,8 @@ export type OrderForm = {
   city: string;
   phone: string;
   date: string;
+  /** Як часто: "" = «Jeszcze nie wiem» */
+  frequency: FrequencyId | "";
   notes: string;
   consent: boolean;
 };
@@ -23,6 +25,7 @@ export const EMPTY_FORM: OrderForm = {
   city: "",
   phone: "",
   date: "",
+  frequency: "",
   notes: "",
   consent: false,
 };
@@ -76,6 +79,7 @@ export function validate(f: OrderForm): Errors {
   if (!isPolishPhone(f.phone)) e.phone = "Podaj poprawny numer, np. 600 123 456.";
   if (!f.date) e.date = "Wybierz preferowany termin.";
   else if (f.date < todayISO()) e.date = "Termin nie może być w przeszłości.";
+  if (f.frequency && !FREQUENCIES.some((x) => x.id === f.frequency)) e.frequency = "Wybierz częstotliwość z listy.";
   if (f.notes.length > 500) e.notes = "Maksymalnie 500 znaków.";
   if (!f.consent) e.consent = "Zaznacz zgodę, aby kontynuować.";
   return e;

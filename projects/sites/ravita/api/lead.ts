@@ -10,7 +10,7 @@
  *
  * Персональні дані не логуються і ніде не зберігаються — тільки пересилаються листом.
  */
-import { SERVICES, type ServiceId } from "../src/content/pl.js";
+import { FREQUENCIES, SERVICES, type FrequencyId, type ServiceId } from "../src/content/pl.js";
 import { countsWindows, validate, type OrderForm } from "../src/lib/validation.js";
 
 // Мінімальний тип для process.env: так функції не потрібні @types/node під час збірки на Vercel
@@ -35,6 +35,7 @@ export function parseLead(input: unknown): { form: OrderForm; honeypot: string }
   const d = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const str = (k: string, max = 120) => (typeof d[k] === "string" ? (d[k] as string).slice(0, max) : "");
   const service = SERVICES.some((s) => s.id === d.service) ? (d.service as ServiceId) : "";
+  const frequency = FREQUENCIES.some((x) => x.id === d.frequency) ? (d.frequency as FrequencyId) : "";
   return {
     honeypot: str("company"),
     form: {
@@ -45,6 +46,7 @@ export function parseLead(input: unknown): { form: OrderForm; honeypot: string }
       city: str("city"),
       phone: str("phone", 30),
       date: str("date", 10),
+      frequency,
       notes: str("notes", 600),
       consent: d.consent === true,
     },
@@ -63,6 +65,7 @@ export function buildEmail(f: OrderForm, sentAt = new Date()) {
     ["Miejscowość", oneLine(f.city)],
     ["Telefon", oneLine(f.phone)],
     ["Preferowany termin", f.date],
+    ["Jak często", FREQUENCIES.find((x) => x.id === f.frequency)?.label ?? "jeszcze nie wiem"],
     ["Dodatkowe informacje", f.notes.trim() || "—"],
     ["Zgoda na kontakt", "tak"],
     ["Wysłano", sentAt.toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })],

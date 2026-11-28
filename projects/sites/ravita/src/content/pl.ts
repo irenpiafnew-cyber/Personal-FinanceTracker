@@ -57,3 +57,27 @@ export const GALLERY_PHOTOS: { src: string; alt: string }[] = [];
 // Телефон компанії: null, доки компанія не підтвердить номер (НЕ вигадувати — випадковий номер може належати реальній людині).
 // Формат: phone — для посилання tel:, display — як показати людям. Приклад: { phone: "+48600123456", display: "600 123 456" }
 export const CONTACT: { phone: string; display: string } | null = null;
+
+// Частота прибирання: використовується у формі та в цінику
+export const FREQUENCIES = [
+  { id: "jednorazowo", label: "Jednorazowo" },
+  { id: "miesiac", label: "Raz w miesiącu" },
+  { id: "2tygodnie", label: "Co 2 tygodnie" },
+  { id: "tydzien", label: "Co tydzień" },
+] as const;
+export type FrequencyId = (typeof FREQUENCIES)[number]["id"];
+
+/**
+ * Ціни. ⚠ isExample: true — це УМОВНІ цифри лише для презентації концепції (не ціни Ravita).
+ * Поки isExample = true і увімкнено реальні заявки (VITE_LEADS_ENABLED=true), сайт ховає суми
+ * і показує «wycena indywidualna», щоб вигадані ціни не побачили справжні клієнти.
+ * Коли Ravita підтвердить цінник: впишіть свої суми/знижки і поставте isExample: false.
+ */
+export const PRICING = {
+  isExample: true,
+  packageLabel: "Mieszkanie do 50 m²",
+  basePrice: 250, // zł за один раз, jednorazowo
+  currency: "zł",
+  discounts: { jednorazowo: 0, miesiac: 5, "2tygodnie": 10, tydzien: 15 } as Record<FrequencyId, number>,
+  best: "tydzien" as FrequencyId,
+};
