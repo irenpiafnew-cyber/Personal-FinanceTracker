@@ -96,6 +96,7 @@ export function ContactForm({ form, setForm, onPrivacy }: Props) {
               <div className="sm:col-span-2">
                 <label htmlFor="f-service" className="label">Rodzaj usługi</label>
                 <select id="f-service" name="service" className="field" value={form.service} onChange={(e) => set("service", e.target.value as ServiceId)} {...err("service")}>
+                  <option value="" disabled>Wybierz usługę…</option>
                   {SERVICES.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
                 </select>
                 {msg("service")}
@@ -113,10 +114,10 @@ export function ContactForm({ form, setForm, onPrivacy }: Props) {
                     {msg("balconyDoors")}
                   </div>
                 </>
-              ) : (
+              ) : !form.service ? null : (
                 <div>
                   <label htmlFor="f-area" className="label">Powierzchnia (m²)</label>
-                  <input id="f-area" name="area" inputMode="decimal" className="field" value={form.area} onChange={(e) => set("area", e.target.value)} {...err("area")} />
+                  <input id="f-area" name="area" inputMode="decimal" className="field" placeholder="np. 60" value={form.area} onChange={(e) => set("area", e.target.value)} {...err("area")} />
                   {msg("area")}
                 </div>
               )}

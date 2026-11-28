@@ -16,8 +16,8 @@ export type OrderForm = {
 export type Errors = Partial<Record<keyof OrderForm, string>>;
 
 export const EMPTY_FORM: OrderForm = {
-  service: "domy",
-  area: "60",
+  service: "", // без попереднього вибору: людина сама обирає послугу
+  area: "",
   windows: "",
   balconyDoors: "",
   city: "",
@@ -68,7 +68,7 @@ export function validate(f: OrderForm): Errors {
     if (w) e.windows = w;
     const d = validateDoors(f.balconyDoors);
     if (d) e.balconyDoors = d;
-  } else {
+  } else if (f.service) {
     const a = validateArea(f.area);
     if (a) e.area = a;
   }

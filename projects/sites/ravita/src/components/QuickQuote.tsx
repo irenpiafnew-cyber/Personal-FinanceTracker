@@ -8,18 +8,20 @@ import { ArrowRight } from "./Logo";
  * Для «Mycie okien» питаємо кількість вікон і дверей — площу вікон люди не знають.
  */
 export function QuickQuote({ onContinue }: { onContinue: (patch: Partial<OrderForm>) => void }) {
-  const [service, setService] = useState<ServiceId>("domy");
-  const [area, setArea] = useState("60");
+  const [service, setService] = useState<OrderForm["service"]>("");
+  const [area, setArea] = useState("");
   const [windows, setWindows] = useState("");
   const [doors, setDoors] = useState("");
-  const [errors, setErrors] = useState<{ area?: string; windows?: string; doors?: string }>({});
+  const [errors, setErrors] = useState<{ service?: string; area?: string; windows?: string; doors?: string }>({});
   const isWindows = countsWindows(service);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const next = isWindows
-      ? { windows: validateWindows(windows), doors: validateDoors(doors) }
-      : { area: validateArea(area) };
+    const next = !service
+      ? { service: "Wybierz rodzaj usługi." }
+      : isWindows
+        ? { windows: validateWindows(windows), doors: validateDoors(doors) }
+        : { area: validateArea(area) };
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
     onContinue(isWindows ? { service, windows, balconyDoors: doors } : { service, area });
@@ -49,13 +51,17 @@ export function QuickQuote({ onContinue }: { onContinue: (patch: Partial<OrderFo
           setService(e.target.value as ServiceId);
           setErrors({});
         }}
+        {...described("service")}
       >
+        <option value="" disabled>Wybierz usługę…</option>
         {SERVICES.map((s) => (
           <option key={s.id} value={s.id}>{s.title}</option>
         ))}
       </select>
 
-      {isWindows ? (
+      {msg("service")}
+
+      {!service ? null : isWindows ? (
         <div className="mt-4 grid grid-cols-[1.3fr_1fr] gap-3">
           <div>
             <label htmlFor="qq-windows" className="label">Ile okien jest do umycia?</label>
@@ -71,7 +77,7 @@ export function QuickQuote({ onContinue }: { onContinue: (patch: Partial<OrderFo
       ) : (
         <>
           <label htmlFor="qq-area" className="label mt-4">Powierzchnia (m²)</label>
-          <input id="qq-area" className="field" inputMode="decimal" value={area} onChange={(e) => setArea(e.target.value)} {...described("area")} />
+          <input id="qq-area" className="field" inputMode="decimal" placeholder="np. 60" value={area} onChange={(e) => setArea(e.target.value)} {...described("area")} />
           {msg("area")}
         </>
       )}
