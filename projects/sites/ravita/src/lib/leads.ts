@@ -1,3 +1,4 @@
+import { readAttribution } from "./attribution";
 import type { OrderForm } from "./validation";
 
 /**
@@ -14,7 +15,7 @@ export async function sendLead(form: OrderForm, honeypot: string): Promise<void>
     const res = await fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, company: honeypot }),
+      body: JSON.stringify({ ...form, company: honeypot, attribution: readAttribution() }),
       signal: ctrl.signal,
     });
     if (!res.ok) throw new Error(`lead_failed_${res.status}`);

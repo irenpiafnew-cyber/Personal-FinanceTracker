@@ -216,7 +216,7 @@ export function PrivacyDialog({ dialogRef }: { dialogRef: React.RefObject<HTMLDi
         {LEADS_ENABLED ? (
           <>
             <p className="mt-4 text-ink-soft">
-              Dane z formularza (usługa, zakres prac, miejscowość, numer telefonu, termin i uwagi) wysyłamy e-mailem do firmy Ravita wyłącznie po to, aby przygotować wycenę i skontaktować się z Tobą. Strona nie zapisuje ich w żadnej bazie danych.
+              Dane z formularza (usługa, zakres prac, miejscowość, numer telefonu, termin i uwagi) wysyłamy e-mailem do firmy Ravita wyłącznie po to, aby przygotować wycenę i skontaktować się z Tobą. Razem ze zgłoszeniem przekazujemy informację, skąd trafiłeś na stronę (np. z reklamy lub wyszukiwarki) — bez plików cookie. Strona nie zapisuje tych danych w żadnej bazie.
             </p>
             <p className="mt-3 text-ink-soft">
               Do wysyłki wiadomości używamy usługi Resend. Masz prawo do dostępu do swoich danych, ich poprawienia i usunięcia — skontaktuj się z nami. Strona nie używa plików cookie ani narzędzi analitycznych.
