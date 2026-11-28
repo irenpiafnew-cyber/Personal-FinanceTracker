@@ -4,7 +4,7 @@ import { countsWindows, validateArea, validateDoors, validateWindows, type Order
 import { ArrowRight } from "./Logo";
 
 /**
- * Міні-форма в hero: послуга + обсяг робіт, передає їх у повну форму в #kontakt.
+ * Міні-форма в hero: послуга + обсяг робіт, передає їх у повну форму (#formularz).
  * Для «Mycie okien» питаємо кількість вікон і дверей — площу вікон люди не знають.
  */
 export function QuickQuote({ onContinue }: { onContinue: (patch: Partial<OrderForm>) => void }) {

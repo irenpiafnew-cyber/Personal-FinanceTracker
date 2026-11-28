@@ -44,7 +44,7 @@ export function MobileActionBar() {
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
       <div className="grid grid-cols-2 gap-3">
         <CallButton className="btn-ghost w-full bg-white" />
-        <a href="#kontakt" className="btn-sun w-full">Wycena</a>
+        <a href="#formularz" className="btn-sun w-full">Wycena</a>
       </div>
     </div>
   );

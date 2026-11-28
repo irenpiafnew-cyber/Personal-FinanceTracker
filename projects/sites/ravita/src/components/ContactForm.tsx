@@ -78,7 +78,8 @@ export function ContactForm({ form, setForm, onPrivacy }: Props) {
           </div>
         </div>
 
-        <div className="reveal rounded-[1.6rem] bg-white p-6 shadow-[0_30px_60px_-36px_rgb(32_43_54/0.35)] sm:p-9" style={{ "--delay": "120ms" } as React.CSSProperties}>
+        {/* id="formularz": сюди ведуть усі кнопки «до заявки», щоб людина одразу бачила свої дані й наступне поле */}
+        <div id="formularz" className="reveal scroll-mt-24 rounded-[1.6rem] bg-white p-6 shadow-[0_30px_60px_-36px_rgb(32_43_54/0.35)] sm:p-9" style={{ "--delay": "120ms" } as React.CSSProperties}>
           {sent ? (
             <div role="status" className="py-10 text-center">
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sun text-3xl">✓</div>

@@ -11,7 +11,7 @@ import type { ServiceId } from "./content/pl";
 import { EMPTY_FORM, type OrderForm } from "./lib/validation";
 
 export default function App() {
-  // Спільний стан форми: hero і картки послуг передзаповнюють повну форму в #kontakt
+  // Спільний стан форми: hero і картки послуг передзаповнюють повну форму (#formularz)
   const [form, setForm] = useState<OrderForm>(EMPTY_FORM);
   const [paused, setPaused] = useState(false);
   const privacyRef = useRef<HTMLDialogElement>(null);
@@ -21,7 +21,7 @@ export default function App() {
   }, [paused]);
 
   const goToContact = (focusId: string) => {
-    document.getElementById("kontakt")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("formularz")?.scrollIntoView({ behavior: "smooth", block: "start" });
     window.setTimeout(() => document.getElementById(focusId)?.focus({ preventScroll: true }), 650);
   };
 

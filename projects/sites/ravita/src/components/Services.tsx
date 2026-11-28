@@ -42,7 +42,7 @@ export function Services({ onPick }: { onPick: (id: ServiceId) => void }) {
           {SERVICES.map((s, i) => (
             <li key={s.id} className="reveal w-[78%] shrink-0 snap-start sm:w-auto" style={{ "--delay": `${i * 110}ms` } as CSSProperties}>
               <a
-                href="#kontakt"
+                href="#formularz"
                 onClick={() => onPick(s.id)}
                 className={`service-card group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[1.4rem] p-6 ${TONE[s.tone]}`}
               >

@@ -80,7 +80,7 @@ export function Pricing() {
           <p className="reveal mt-5 max-w-md text-ink/80">
             Każde wnętrze jest inne, dlatego cenę ustalamy indywidualnie. Wyślij zapytanie — oddzwonimy z wyceną.
           </p>
-          <a href="#kontakt" className="reveal mt-8 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-ink px-6 font-bold text-white transition hover:-translate-y-0.5">
+          <a href="#formularz" className="reveal mt-8 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-ink px-6 font-bold text-white transition hover:-translate-y-0.5">
             Zapytaj o wycenę <ArrowUpRight />
           </a>
         </div>
@@ -130,7 +130,7 @@ export function Footer({ onPrivacy }: { onPrivacy: () => void }) {
             <p className="font-bold text-white">Kontakt</p>
             <p>Racibórz i okolice</p>
             <p>Telefon: zostanie podany po potwierdzeniu</p>
-            <a href="#kontakt" className="underline decoration-sun decoration-2 underline-offset-4 hover:text-white">Formularz kontaktowy</a>
+            <a href="#formularz" className="underline decoration-sun decoration-2 underline-offset-4 hover:text-white">Formularz kontaktowy</a>
           </div>
           <div className="grid content-start gap-2 text-white/80">
             <button type="button" onClick={onPrivacy} className="text-left underline decoration-sun decoration-2 underline-offset-4 hover:text-white">
