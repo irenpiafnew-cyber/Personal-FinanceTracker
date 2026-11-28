@@ -38,4 +38,4 @@
 | `content-strategist` | контент-план, ідеї, позиціонування |
 
 ## Скіли
-`/premium-website`, `/short-video`, `/avatar-prompt`, `/skill-writer`
+`/premium-website`, `/short-video`, `/avatar-prompt`, `/skill-writer`, `/studio-playbook` (протокол Claude: маршрутизація, перевірка сайтів скріншотами, субтитри)

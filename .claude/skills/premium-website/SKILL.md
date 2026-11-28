@@ -26,6 +26,9 @@ description: Створює преміальний інтерактивний о
 - Скло (glassmorphism), модальні вікна, debounce — бери рецепти з `references/glass-and-dialogs.md`.
 
 ## 4. Чекліст якості
+Спочатку прожени автоперевірку і подивись мобільний скріншот:
+`node .claude/skills/studio-playbook/scripts/check-site.mjs projects/sites/<slug>/index.html`
+
 - [ ] 375px: нічого не вилазить, кнопки ≥ 44px
 - [ ] Заголовок через `clamp()`
 - [ ] Реальні тексти, без lorem ipsum
