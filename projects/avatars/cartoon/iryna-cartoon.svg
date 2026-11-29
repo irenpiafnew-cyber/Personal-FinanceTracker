@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">Мультяшна Ірина: світле волосся, шестикутні окуляри з кораловими дужками, джинсова куртка</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9DFFF"/><stop offset="1" stop-color="#C8B6FF"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B8915A"/><stop offset=".55" stop-color="#CFAE76"/><stop offset="1" stop-color="#EBD3A0"/>
+    </linearGradient>
+    <linearGradient id="denim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BBD0E4"/><stop offset="1" stop-color="#93AFCB"/>
+    </linearGradient>
+    <radialGradient id="skin" cx=".45" cy=".4" r=".7">
+      <stop offset="0" stop-color="#FBE2D2"/><stop offset="1" stop-color="#F0C9B3"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <clipPath id="frame"><rect width="512" height="512" rx="96"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <!-- Фон: лаванда + світлові плями, як на сайті -->
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <circle cx="80" cy="150" r="70" fill="#FF9EC4" opacity=".55" filter="url(#blur)"/>
+    <circle cx="440" cy="110" r="80" fill="#9D85FF" opacity=".6" filter="url(#blur)"/>
+    <circle cx="430" cy="330" r="60" fill="#FFB3D1" opacity=".45" filter="url(#blur)"/>
+
+    <g id="whole">
+      <!-- Волосся ззаду -->
+      <path d="M148 205 C136 80 376 80 364 205 L388 450 C336 482 176 482 124 450 Z" fill="url(#hair)"/>
+
+      <!-- Куртка, топ, ремінець -->
+      <path d="M62 512 C74 440 128 394 202 378 L256 398 L310 378 C384 394 438 440 450 512 Z" fill="url(#denim)"/>
+      <path d="M96 512 C104 470 130 440 166 420" fill="none" stroke="#7F9CBB" stroke-width="3" stroke-dasharray="7 6"/>
+      <path d="M416 512 C408 470 382 440 346 420" fill="none" stroke="#7F9CBB" stroke-width="3" stroke-dasharray="7 6"/>
+      <rect x="230" y="318" width="52" height="70" rx="20" fill="#EFC6AF"/>
+      <path d="M222 370 L256 432 L290 370 Z" fill="#1A1528"/>
+      <path d="M202 378 L234 446 L256 400 L230 362 Z" fill="#A6BFD8" stroke="#7F9CBB" stroke-width="2"/>
+      <path d="M310 378 L278 446 L256 400 L282 362 Z" fill="#A6BFD8" stroke="#7F9CBB" stroke-width="2"/>
+      <circle cx="226" cy="470" r="6" fill="#C9B07A"/><circle cx="286" cy="470" r="6" fill="#C9B07A"/>
+      <path d="M338 386 L196 512" stroke="#1A1528" stroke-width="11" stroke-linecap="round"/>
+
+      <g id="head">
+        <!-- Обличчя -->
+        <ellipse cx="256" cy="218" rx="88" ry="110" fill="url(#skin)"/>
+        <ellipse cx="198" cy="276" rx="20" ry="11" fill="#F4A0A8" opacity=".35"/>
+        <ellipse cx="314" cy="276" rx="20" ry="11" fill="#F4A0A8" opacity=".35"/>
+
+        <!-- Очі (моргають) -->
+        <g class="eye">
+          <ellipse cx="216" cy="228" rx="15" ry="11" fill="#fff"/>
+          <circle cx="216" cy="229" r="8.5" fill="#7D8C70"/><circle cx="216" cy="229" r="4" fill="#26222E"/>
+          <circle cx="219" cy="225" r="2" fill="#fff"/>
+        </g>
+        <g class="eye">
+          <ellipse cx="296" cy="228" rx="15" ry="11" fill="#fff"/>
+          <circle cx="296" cy="229" r="8.5" fill="#7D8C70"/><circle cx="296" cy="229" r="4" fill="#26222E"/>
+          <circle cx="299" cy="225" r="2" fill="#fff"/>
+        </g>
+        <path d="M200 208 C210 203 224 203 232 207" fill="none" stroke="#A98458" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M280 207 C288 203 302 203 312 208" fill="none" stroke="#A98458" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- Ніс -->
+        <path d="M257 240 C251 260 249 270 259 274" fill="none" stroke="#D9A58F" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- Рот: усмішка + «говорячий» рот -->
+        <g class="mouth-closed">
+          <path d="M220 292 C236 320 276 320 292 292 C272 298 240 298 220 292 Z" fill="#B85E6B"/>
+          <path d="M226 294 C244 300 268 300 286 294 L283 302 C266 306 246 306 229 302 Z" fill="#fff"/>
+          <path d="M218 291 C238 297 274 297 294 291" fill="none" stroke="#B85E6B" stroke-width="3" stroke-linecap="round"/>
+          <path d="M214 287 Q218 292 214 297" fill="none" stroke="#E3A99B" stroke-width="2" stroke-linecap="round"/>
+          <path d="M298 287 Q294 292 298 297" fill="none" stroke="#E3A99B" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <g class="mouth-open">
+          <ellipse cx="256" cy="302" rx="17" ry="11" fill="#7A2F3F"/>
+          <path d="M243 296 Q256 292 269 296 L268 300 Q256 297 244 300 Z" fill="#fff"/>
+          <ellipse cx="256" cy="308" rx="9" ry="4" fill="#E58C9A"/>
+        </g>
+
+        <!-- Волосся спереду: проділ посередині -->
+        <path d="M168 214 C160 112 248 92 256 120 C264 92 352 112 344 214 C336 162 300 130 256 128 C212 130 176 162 168 214 Z" fill="url(#hair)"/>
+        <path d="M256 120 L256 134" stroke="#A98458" stroke-width="2"/>
+        <g fill="none" stroke="#A98458" stroke-width="2" stroke-linecap="round" opacity=".55">
+          <path d="M240 126 C214 132 190 152 178 190"/><path d="M228 116 C200 124 178 146 170 176"/>
+          <path d="M272 126 C298 132 322 152 334 190"/><path d="M284 116 C312 124 334 146 342 176"/>
+          <path d="M160 250 C156 320 158 380 160 430"/><path d="M352 250 C356 320 354 380 352 430"/>
+        </g>
+
+        <!-- Фірмові окуляри: шестикутні, чорні, з кораловими дужками -->
+        <g id="glasses">
+          <path d="M180 220 L192 200 L240 200 L252 220 L244 254 L188 254 Z" fill="#fff" fill-opacity=".14" stroke="#141018" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="M260 220 L272 200 L320 200 L332 220 L324 254 L268 254 Z" fill="#fff" fill-opacity=".14" stroke="#141018" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="M252 216 Q256 211 260 216" fill="none" stroke="#141018" stroke-width="6" stroke-linecap="round"/>
+          <path d="M180 220 L192 200" stroke="#FF4B3E" stroke-width="7" stroke-linecap="round"/>
+          <path d="M332 220 L320 200" stroke="#FF4B3E" stroke-width="7" stroke-linecap="round"/>
+          <path d="M180 214 L166 212" stroke="#FF7A5C" stroke-width="6" stroke-linecap="round"/>
+          <path d="M332 214 L346 212" stroke="#FF7A5C" stroke-width="6" stroke-linecap="round"/>
+        </g>
+
+        <!-- Пасма вздовж обличчя -->
+        <path d="M172 176 C152 250 154 352 166 446 L140 446 C132 352 136 250 156 182 Z" fill="url(#hair)"/>
+        <path d="M340 176 C360 250 358 352 346 446 L372 446 C380 352 376 250 356 182 Z" fill="url(#hair)"/>
+      </g>
+    </g>
+  </g>
+</svg>
