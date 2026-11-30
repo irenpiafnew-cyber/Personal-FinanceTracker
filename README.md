@@ -25,4 +25,15 @@
 Агенти — у `.claude/agents/`, скіли — у `.claude/skills/`, гайд зі скілів — `docs/YAK-PYSATY-SKILY.md`.
 
 ## Проєкти
-- [Портфоліо Ірини](projects/sites/iryna-portfolio/index.html): лавандовий лендінг зі склом, горизонтальним скролом і брифом у модалці
+| Проєкт | Де |
+|---|---|
+| Портфоліо Ірини (лаванда, скло, AI-концепція в брифі) | `projects/sites/iryna-portfolio/` |
+| Ravita — сайт клінінгу (форми, ціни, план реклами) | `projects/sites/ravita/` |
+| Студія аватара — мультик-Ірина говорить, запис 9:16 | `projects/videos/avatar-studio/` |
+| Серія «Claude Code для новачків» (5 епізодів + обкладинки) | `projects/videos/2026-11-30-seriya-claude-code.md`, `covers/ep1–5.jpg` |
+| Ролик #1 «Знайомтесь: мій AI-двійник» | `projects/videos/2026-11-28-znayomtes-ai-dvijnyk.md` |
+| Ролик #2 — **дві версії, обрати одну**: «за 4 кроки» (аватар) / «за 3 кроки» (ти в кадрі) | `projects/videos/2026-11-29-yak-zrobyty-ai-dvijnyka.md` / `…-ai-dvijnyk-za-3-kroky.md` |
+| Анімації з ґнютками для TikTok Shop | `projects/videos/2026-11-30-gniotki-animacje/` |
+| Reels для Ravita «брудне → чисте вікно» | `projects/videos/2026-11-28-ravita-reels-czyste-okno.md` |
+| Бренд студії | `projects/brand/` |
+| Кейс портфоліо | `projects/cases/iryna-portfolio/` |
