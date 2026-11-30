@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ірина — портрет у коді</title>
+<style>
+  :root {
+    --bg: #0f1a12;
+    --ink: #eef3ea;
+    --muted: #9fb19a;
+    --coral: #ff5a4e;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(120% 90% at 50% 0%, #1d3020 0%, var(--bg) 60%);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+  .card { width: min(440px, 100%); text-align: center; }
+  .frame {
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
+    aspect-ratio: 4 / 5;
+  }
+  svg { display: block; width: 100%; height: 100%; }
+  h1 { font-size: 1.35rem; margin-top: 22px; letter-spacing: .01em; }
+  h1 span { color: var(--coral); }
+  p { color: var(--muted); margin-top: 6px; font-size: .95rem; }
+
+  /* --- анімації --- */
+  .bokeh circle { animation: drift 14s ease-in-out infinite alternate; }
+  .bokeh circle:nth-child(2n) { animation-duration: 18s; animation-delay: -4s; }
+  .bokeh circle:nth-child(3n) { animation-duration: 11s; animation-delay: -7s; }
+  @keyframes drift { to { transform: translate(14px, -10px); } }
+
+  .figure { animation: breathe 5s ease-in-out infinite; transform-origin: 200px 500px; }
+  @keyframes breathe { 50% { transform: translateY(-3px) scale(1.004); } }
+
+  .lid { transform-box: fill-box; transform-origin: center; transform: scaleY(0); animation: blink 5.5s infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(0); } 97% { transform: scaleY(1); } }
+
+  .glint { animation: glint 6s ease-in-out infinite; }
+  @keyframes glint { 0%, 70% { transform: translateX(-60px); opacity: 0; } 80% { opacity: .55; } 100% { transform: translateX(60px); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="frame">
+    <svg viewBox="0 0 400 500" role="img" aria-labelledby="t">
+      <title id="t">Ілюстрований портрет Ірини: світле довге волосся, шестикутні окуляри з червоними дужками, джинсова куртка, зелений парк на фоні</title>
+      <defs>
+        <radialGradient id="bg" cx="50%" cy="35%" r="80%">
+          <stop offset="0" stop-color="#8fae6e"/>
+          <stop offset=".55" stop-color="#4e6f3d"/>
+          <stop offset="1" stop-color="#22341f"/>
+        </radialGradient>
+        <filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+        <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+
+        <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a88a66"/>
+          <stop offset=".45" stop-color="#c9ab82"/>
+          <stop offset="1" stop-color="#e6d2ae"/>
+        </linearGradient>
+        <linearGradient id="hairFront" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#b6976f"/>
+          <stop offset=".5" stop-color="#d8c09a"/>
+          <stop offset="1" stop-color="#b19168"/>
+        </linearGradient>
+        <radialGradient id="skin" cx="48%" cy="42%" r="62%">
+          <stop offset="0" stop-color="#f6d6c2"/>
+          <stop offset=".7" stop-color="#ebbfa6"/>
+          <stop offset="1" stop-color="#d9a68c"/>
+        </radialGradient>
+        <linearGradient id="neck" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cf9c83"/>
+          <stop offset=".4" stop-color="#e6b9a0"/>
+        </linearGradient>
+        <linearGradient id="denim" x1="0" y1="0" x2=".3" y2="1">
+          <stop offset="0" stop-color="#c9d7e4"/>
+          <stop offset=".6" stop-color="#a9bfd3"/>
+          <stop offset="1" stop-color="#8ea7be"/>
+        </linearGradient>
+        <linearGradient id="temple" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff8a3d"/>
+          <stop offset="1" stop-color="#e8242c"/>
+        </linearGradient>
+        <linearGradient id="lips" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d48e82"/>
+          <stop offset="1" stop-color="#e7aca0"/>
+        </linearGradient>
+        <clipPath id="lensL"><polygon points="128,204 146,193 190,195 192,228 178,250 142,250 128,232"/></clipPath>
+        <clipPath id="lensR"><polygon points="272,204 254,193 210,195 208,228 222,250 258,250 272,232"/></clipPath>
+      </defs>
+
+      <!-- Фон: парк -->
+      <rect width="400" height="500" fill="url(#bg)"/>
+      <g class="bokeh" filter="url(#blur)">
+        <circle cx="60" cy="80" r="46" fill="#b9d08f" opacity=".55"/>
+        <circle cx="340" cy="60" r="38" fill="#d8e6b0" opacity=".5"/>
+        <circle cx="300" cy="190" r="30" fill="#2f4a2a" opacity=".7"/>
+        <circle cx="40" cy="260" r="34" fill="#e8e1d2" opacity=".35"/>
+        <circle cx="360" cy="300" r="44" fill="#6b8b55" opacity=".6"/>
+        <circle cx="150" cy="40" r="28" fill="#f1f3d9" opacity=".45"/>
+        <circle cx="370" cy="420" r="30" fill="#3f8a5a" opacity=".55"/>
+      </g>
+      <!-- стовбур дерева -->
+      <rect x="155" y="0" width="70" height="200" rx="30" fill="#3a3a2c" opacity=".45" filter="url(#blur)"/>
+
+      <g class="figure">
+        <!-- Волосся ззаду -->
+        <path d="M200 92 C292 92 322 162 318 244 C314 330 330 420 304 500 L96 500 C70 420 86 330 82 244 C78 162 108 92 200 92 Z" fill="url(#hair)"/>
+
+        <!-- Шия -->
+        <path d="M168 300 L232 300 L238 400 C220 420 180 420 162 400 Z" fill="url(#neck)"/>
+
+        <!-- Чорний топ -->
+        <path d="M150 380 L200 470 L250 380 Z" fill="#17161a"/>
+
+        <!-- Джинсова куртка -->
+        <path d="M6 500 C14 430 70 392 152 376 L192 470 L200 500 Z" fill="url(#denim)"/>
+        <path d="M394 500 C386 430 330 392 248 376 L208 470 L200 500 Z" fill="url(#denim)"/>
+        <!-- шви -->
+        <g fill="none" stroke="#7d93aa" stroke-width="1.6" stroke-dasharray="4 4" opacity=".9">
+          <path d="M30 500 C40 448 80 416 136 400"/>
+          <path d="M370 500 C360 448 320 416 264 400"/>
+          <path d="M96 500 C100 470 112 450 130 440"/>
+        </g>
+        <!-- піднятий комір -->
+        <path d="M148 352 L116 404 L176 476 L188 430 Z" fill="#bccede" stroke="#8aa1b8" stroke-width="1.5"/>
+        <path d="M252 352 L284 404 L224 476 L212 430 Z" fill="#b2c6d9" stroke="#8aa1b8" stroke-width="1.5"/>
+        <path d="M150 360 L124 402 L174 462" fill="none" stroke="#8aa1b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <path d="M250 360 L276 402 L226 462" fill="none" stroke="#8aa1b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <!-- ґудзик -->
+        <circle cx="214" cy="486" r="6" fill="#c8b28a" stroke="#8c7a5a" stroke-width="1.5"/>
+
+        <!-- Ремінець сумки -->
+        <path d="M118 392 L330 500" stroke="#141316" stroke-width="11" stroke-linecap="round"/>
+        <path d="M118 392 L330 500" stroke="#3a3840" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+
+        <!-- Пасмо поверх куртки -->
+        <path d="M126 250 C116 330 132 420 146 500 L182 500 C168 430 150 340 150 262 Z" fill="url(#hairFront)"/>
+        <g fill="none" stroke="#9c7f5b" stroke-width="1" opacity=".55">
+          <path d="M136 280 C132 350 146 430 158 500"/>
+          <path d="M146 300 C144 370 158 440 170 500"/>
+        </g>
+
+
+        <!-- Обличчя -->
+        <path d="M200 118 C262 118 284 170 282 230 C280 290 245 335 200 338 C155 335 120 290 118 230 C116 170 138 118 200 118 Z" fill="url(#skin)"/>
+        <!-- рум'янець -->
+        <ellipse cx="148" cy="270" rx="20" ry="11" fill="#e79a8e" opacity=".35" filter="url(#soft)"/>
+        <ellipse cx="252" cy="270" rx="20" ry="11" fill="#e79a8e" opacity=".35" filter="url(#soft)"/>
+
+        <!-- Брови -->
+        <path d="M140 186 C154 178 172 178 186 184" fill="none" stroke="#a88565" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+        <path d="M260 186 C246 178 228 178 214 184" fill="none" stroke="#a88565" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+
+        <!-- Очі -->
+        <g id="eyes">
+          <g>
+            <path d="M146 224 C154 215 168 215 176 224 C168 231 154 231 146 224 Z" fill="#fbf4ef"/>
+            <g class="pupil"><circle cx="161" cy="224" r="5.6" fill="#7d8a6c"/><circle cx="161" cy="224" r="2.6" fill="#1d1d1b"/><circle cx="163" cy="222" r="1.3" fill="#fff"/></g>
+            <path d="M144 223 C153 213 169 213 178 223" fill="none" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>
+            <path class="lid" d="M144 216 L178 216 L178 231 L144 231 Z" fill="#ecc1a8"/>
+          </g>
+          <g>
+            <path d="M224 224 C232 215 246 215 254 224 C246 231 232 231 224 224 Z" fill="#fbf4ef"/>
+            <g class="pupil"><circle cx="239" cy="224" r="5.6" fill="#7d8a6c"/><circle cx="239" cy="224" r="2.6" fill="#1d1d1b"/><circle cx="241" cy="222" r="1.3" fill="#fff"/></g>
+            <path d="M222 223 C231 213 247 213 256 223" fill="none" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>
+            <path class="lid" d="M222 216 L256 216 L256 231 L222 231 Z" fill="#ecc1a8"/>
+          </g>
+        </g>
+
+        <!-- Ніс -->
+        <path d="M197 236 C195 256 188 268 190 276 C195 283 205 283 211 277" fill="none" stroke="#c48d74" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Губи (повні, спокійний вираз) -->
+        <path d="M172 300 C184 290 195 294 200 297 C205 294 216 290 228 300 C214 305 186 305 172 300 Z" fill="#c9837a"/>
+        <path d="M174 301 C186 320 214 320 226 301 C212 307 188 307 174 301 Z" fill="url(#lips)"/>
+        <path d="M188 309 C196 312 204 312 212 309" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+
+        <!-- Волосся спереду: прямий проділ, гладко -->
+        <path d="M200 100 C158 100 122 132 116 192 C112 240 114 290 117 332 C121 292 123 250 126 214 C132 174 160 138 200 126 Z" fill="url(#hairFront)"/>
+        <path d="M200 100 C242 100 278 132 284 192 C288 240 286 290 283 332 C279 292 277 250 274 214 C268 174 240 138 200 126 Z" fill="url(#hairFront)"/>
+        <path d="M200 100 L200 128" stroke="#e9c7ad" stroke-width="2.5"/>
+        <g fill="none" stroke="#9c7f5b" stroke-width="1" opacity=".5">
+          <path d="M194 108 C168 116 144 146 134 200"/>
+          <path d="M206 108 C232 116 256 146 266 200"/>
+          <path d="M186 112 C158 126 134 166 126 250"/>
+          <path d="M214 112 C242 126 266 166 274 250"/>
+        </g>
+
+        <!-- Окуляри -->
+        <g>
+          <polygon points="128,204 146,193 190,195 192,228 178,250 142,250 128,232" fill="#fff" opacity=".1"/>
+          <polygon points="272,204 254,193 210,195 208,228 222,250 258,250 272,232" fill="#fff" opacity=".1"/>
+          <g clip-path="url(#lensL)"><rect class="glint" x="150" y="180" width="14" height="90" fill="#fff" opacity="0" transform="rotate(25 160 220)"/></g>
+          <g clip-path="url(#lensR)"><rect class="glint" x="230" y="180" width="14" height="90" fill="#fff" opacity="0" transform="rotate(25 240 220)"/></g>
+          <g fill="none" stroke="#111" stroke-width="7" stroke-linejoin="round">
+            <polygon points="128,204 146,193 190,195 192,228 178,250 142,250 128,232"/>
+            <polygon points="272,204 254,193 210,195 208,228 222,250 258,250 272,232"/>
+            <path d="M191 206 Q200 198 209 206"/>
+          </g>
+          <!-- червоно-помаранчеві кути й дужки -->
+          <path d="M127 214 L128 204 L146 193" fill="none" stroke="url(#temple)" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M273 214 L272 204 L254 193" fill="none" stroke="url(#temple)" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M126 206 L116 204" stroke="#ff7a3a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M274 206 L284 204" stroke="#ff7a3a" stroke-width="6" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <h1>Ірина <span>·</span> портрет у коді</h1>
+  <p>Чистий SVG, без жодної картинки. Поводь курсором — я дивлюсь 👀</p>
+</main>
+
+<script>
+  // Зіниці стежать за курсором / пальцем (зсув максимум 2.5px)
+  const svg = document.querySelector('svg');
+  const pupils = document.querySelectorAll('.pupil');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function look(x, y) {
+    const r = svg.getBoundingClientRect();
+    const dx = (x - (r.left + r.width / 2)) / r.width;
+    const dy = (y - (r.top + r.height * 0.45)) / r.height;
+    const max = 2.5;
+    const tx = Math.max(-1, Math.min(1, dx * 2)) * max;
+    const ty = Math.max(-1, Math.min(1, dy * 2)) * max * 0.6;
+    pupils.forEach(p => p.setAttribute('transform', `translate(${tx.toFixed(2)} ${ty.toFixed(2)})`));
+  }
+  if (!reduce) {
+    addEventListener('pointermove', e => look(e.clientX, e.clientY));
+    addEventListener('pointerleave', () => pupils.forEach(p => p.removeAttribute('transform')));
+  }
+</script>
+</body>
+</html>

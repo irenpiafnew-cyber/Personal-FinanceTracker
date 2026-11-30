@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ірина — емоції</title>
+<style>
+  :root {
+    --bg: #0f1a12;
+    --card: #17241a;
+    --ink: #eef3ea;
+    --muted: #9fb19a;
+    --coral: #ff5a4e;
+    --line: rgba(255,255,255,.08);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: radial-gradient(120% 70% at 50% 0%, #1d3020 0%, var(--bg) 60%);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: .01em; }
+  h1 span { color: var(--coral); }
+  header p, .hint { color: var(--muted); margin-top: 6px; }
+
+  .stage {
+    width: min(400px, 100%);
+    margin: 0 auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px var(--line);
+  }
+  .stage svg, .sticker svg { display: block; width: 100%; height: 100%; }
+  .stage svg { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { from { transform: scale(.94); opacity: .4; } }
+
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 6px; }
+  .chip {
+    font: inherit; font-size: .95rem;
+    padding: 10px 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    cursor: pointer; transition: transform .15s, background .2s, border-color .2s;
+  }
+  .chip:hover { transform: translateY(-2px); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #111; border-color: var(--ink); }
+  .chip:focus-visible, .dl:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+  .hint { text-align: center; font-size: .85rem; }
+
+  h2 { margin: 48px 0 6px; font-size: 1.3rem; }
+  .sub { color: var(--muted); margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+    padding: 16px 14px 14px; text-align: center;
+  }
+  .sticker { aspect-ratio: 1; cursor: pointer; transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+  .sticker:hover { transform: rotate(-4deg) scale(1.04); }
+  .item b { display: block; margin-top: 10px; }
+  .item small { color: var(--muted); }
+  .dl {
+    margin-top: 10px; width: 100%;
+    font: inherit; font-size: .85rem; padding: 8px; border-radius: 12px;
+    background: transparent; color: var(--ink); border: 1px solid var(--line); cursor: pointer;
+  }
+  .dl:hover { border-color: var(--coral); color: var(--coral); }
+  .all { display: block; margin: 20px auto 0; padding: 12px 22px; border-radius: 999px; border: 0; background: var(--coral); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+
+  /* --- анімації сцени --- */
+  .bokeh circle { animation: drift 14s ease-in-out infinite alternate; }
+  .bokeh circle:nth-child(2n) { animation-duration: 18s; animation-delay: -4s; }
+  .bokeh circle:nth-child(3n) { animation-duration: 11s; animation-delay: -7s; }
+  @keyframes drift { to { transform: translate(14px, -10px); } }
+  .figure { animation: breathe 5s ease-in-out infinite; transform-origin: 200px 500px; }
+  @keyframes breathe { 50% { transform: translateY(-3px) scale(1.004); } }
+  .lid { transform-box: fill-box; transform-origin: center; transform: scaleY(0); animation: blink 5.5s infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(0); } 97% { transform: scaleY(1); } }
+  .extra { animation: float 3s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-5px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ірина <span>·</span> набір емоцій</h1>
+    <p>Один SVG-портрет, п'ять настроїв. Усе намальовано кодом.</p>
+  </header>
+
+  <div class="stage" id="stage"></div>
+  <div class="chips" id="chips" role="group" aria-label="Обери емоцію"></div>
+  <p class="hint">Клавіші 1–5 теж працюють. Очі стежать за курсором.</p>
+
+  <h2>Стікерпак</h2>
+  <p class="sub">Круглі стікери 1024×1024 для сторіз, Telegram чи аватарки. Натисни на стікер, щоб показати його на сцені.</p>
+  <div class="grid" id="grid"></div>
+  <button class="all" id="all">Завантажити всі PNG</button>
+</div>
+
+<script>
+const EMO = {
+  calm:  { name: 'Спокій',    tag: 'Просто я',  icon: '😌', color: '#6f8f5a' },
+  smile: { name: 'Усмішка',   tag: 'Привіт!',   icon: '😊', color: '#ff7d5c' },
+  wink:  { name: 'Підморгую', tag: 'Є ідея',    icon: '😉', color: '#7c5cff' },
+  wow:   { name: 'Вау',       tag: 'Оце так!',  icon: '😮', color: '#f2b51f' },
+  hmm:   { name: 'Хм',        tag: 'Цікаво…',   icon: '🤨', color: '#3fa9bf' },
+};
+const KEYS = Object.keys(EMO);
+const SKIN = '#ecc1a8';
+
+/* ---------- деталі обличчя ---------- */
+function eye(cx, type, animated) {
+  if (type === 'closed') {
+    return `<path d="M${cx-16} 227 Q${cx} 213 ${cx+16} 227" fill="none" stroke="#4a3a2e" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  const wide = type === 'wide';
+  const r = wide ? 6.4 : 5.6;
+  const white = wide
+    ? `<ellipse cx="${cx}" cy="223" rx="14" ry="10.5" fill="#fbf4ef"/>`
+    : `<path d="M${cx-15} 224 C${cx-7} 215 ${cx+7} 215 ${cx+15} 224 C${cx+7} 231 ${cx-7} 231 ${cx-15} 224 Z" fill="#fbf4ef"/>`;
+  const pupil = `<g class="pupil"><circle cx="${cx}" cy="224" r="${r}" fill="#7d8a6c"/><circle cx="${cx}" cy="224" r="${(r*.46).toFixed(1)}" fill="#1d1d1b"/><circle cx="${cx+2}" cy="222" r="1.4" fill="#fff"/></g>`;
+  const lash = wide
+    ? `<path d="M${cx-16} 220 C${cx-8} 208 ${cx+8} 208 ${cx+16} 220" fill="none" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>`
+    : `<path d="M${cx-17} 223 C${cx-8} 213 ${cx+8} 213 ${cx+17} 223" fill="none" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>`;
+  const happy = type === 'smile'
+    ? `<path d="M${cx-19} 234 Q${cx} 219 ${cx+19} 234 Z" fill="${SKIN}"/><path d="M${cx-14} 229 Q${cx} 222 ${cx+14} 229" fill="none" stroke="#c99079" stroke-width="1.4"/>`
+    : '';
+  const lid = animated
+    ? `<path class="lid" d="M${cx-18} ${wide ? 210 : 216} h36 v${wide ? 25 : 15} h-36 Z" fill="${SKIN}"/>`
+    : '';
+  return white + pupil + happy + lash + lid;
+}
+
+const EYES = {
+  calm:  ['open', 'open'],
+  smile: ['smile', 'smile'],
+  wink:  ['closed', 'open'],
+  wow:   ['wide', 'wide'],
+  hmm:   ['open', 'open'],
+};
+
+const BROWS = {
+  calm:  ['M140 186 C154 178 172 178 186 184', 'M260 186 C246 178 228 178 214 184'],
+  smile: ['M140 184 C154 175 172 175 186 181', 'M260 184 C246 175 228 175 214 181'],
+  wink:  ['M140 190 C154 186 172 186 186 190', 'M260 182 C246 172 228 172 214 179'],
+  wow:   ['M140 176 C154 162 172 162 186 170', 'M260 176 C246 162 228 162 214 170'],
+  hmm:   ['M140 185 C154 184 172 186 186 191', 'M260 174 C246 162 228 164 214 175'],
+};
+
+const MOUTHS = {
+  calm: (u) => `
+    <path d="M172 300 C184 290 195 294 200 297 C205 294 216 290 228 300 C214 305 186 305 172 300 Z" fill="#c9837a"/>
+    <path d="M174 301 C186 320 214 320 226 301 C212 307 188 307 174 301 Z" fill="url(#${u}lips)"/>
+    <path d="M188 309 C196 312 204 312 212 309" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35"/>`,
+  smile: (u) => `
+    <path d="M164 294 C184 299 216 299 236 294 C228 326 172 326 164 294 Z" fill="url(#${u}lips)"/>
+    <path d="M171 298 C190 302 210 302 229 298 C220 316 180 316 171 298 Z" fill="#6e2a30"/>
+    <path d="M173 299 C190 303 210 303 227 299 L225 305 C209 308 191 308 175 305 Z" fill="#fff"/>
+    <!-- межі зубів + фірмова щілинка між передніми -->
+    <path d="M187.5 301.4 V306.8 M212.5 301.4 V306.8" stroke="#e3d6d2" stroke-width=".9"/>
+    <path d="M198.7 301.8 L201.3 301.8 L201.8 307.4 L198.2 307.4 Z" fill="#6e2a30"/>
+    <path d="M160 292 C163 295 165 297 168 297 M240 292 C237 295 235 297 232 297" stroke="#c48d74" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  wink: (u) => `
+    <path d="M174 302 C190 307 212 304 230 292 C226 308 210 316 194 314 C184 313 177 309 174 302 Z" fill="url(#${u}lips)"/>
+    <path d="M174 302 C192 307 212 303 230 292" fill="none" stroke="#a65e57" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M230 292 C233 291 235 289 236 287" stroke="#c48d74" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  wow: (u) => `
+    <ellipse cx="200" cy="307" rx="12" ry="15" fill="#6e2a30" stroke="url(#${u}lips)" stroke-width="6"/>
+    <ellipse cx="200" cy="314" rx="6" ry="4" fill="#b2545a" opacity=".7"/>`,
+  hmm: (u) => `
+    <path d="M176 305 C190 301 210 303 226 297" fill="none" stroke="#cf8d82" stroke-width="7" stroke-linecap="round"/>
+    <path d="M178 305 C192 302 210 303 224 298" fill="none" stroke="#a65e57" stroke-width="1.8" stroke-linecap="round"/>`,
+};
+
+function heart(x, y, s, fill) {
+  return `<path d="M${x} ${y + s*.3} C${x} ${y}, ${x - s*.5} ${y}, ${x - s*.5} ${y + s*.3} C${x - s*.5} ${y + s*.6}, ${x} ${y + s*.8}, ${x} ${y + s} C${x} ${y + s*.8}, ${x + s*.5} ${y + s*.6}, ${x + s*.5} ${y + s*.3} C${x + s*.5} ${y}, ${x} ${y}, ${x} ${y + s*.3} Z" fill="${fill}"/>`;
+}
+function sparkle(x, y, s, fill) {
+  return `<path d="M${x} ${y-s} Q${x+s*.18} ${y-s*.18} ${x+s} ${y} Q${x+s*.18} ${y+s*.18} ${x} ${y+s} Q${x-s*.18} ${y+s*.18} ${x-s} ${y} Q${x-s*.18} ${y-s*.18} ${x} ${y-s} Z" fill="${fill}"/>`;
+}
+
+const EXTRAS = {
+  calm: () => '',
+  smile: () => heart(316, 112, 30, '#ff5a6e') + heart(80, 150, 20, '#ff8a9a'),
+  wink: () => sparkle(312, 138, 20, '#fff6c9') + sparkle(336, 178, 9, '#fff6c9'),
+  wow: () => `<g stroke="#fff3b0" stroke-width="6" stroke-linecap="round">
+      <path d="M300 110 L314 92"/><path d="M318 132 L338 124"/><path d="M290 96 L294 76"/>
+      <path d="M100 110 L86 92"/><path d="M82 132 L62 124"/><path d="M110 96 L106 76"/></g>`,
+  hmm: () => `<path d="M302 112 C302 90 334 90 334 112 C334 128 318 128 318 144" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="318" cy="162" r="5.5" fill="#fff"/>`,
+};
+
+/* ---------- збірка портрета ---------- */
+function avatar(emo, u, mode = 'stage', animated = false) {
+  const stage = mode === 'stage';
+  const e = EMO[emo];
+  const [eL, eR] = EYES[emo];
+  const [bL, bR] = BROWS[emo];
+  const blush = emo === 'smile' ? .6 : emo === 'wink' ? .45 : .35;
+
+  const bg = stage ? `
+    <rect width="400" height="500" fill="url(#${u}bg)"/>
+    <g class="${animated ? 'bokeh' : ''}" filter="url(#${u}blur)">
+      <circle cx="60" cy="80" r="46" fill="#b9d08f" opacity=".55"/>
+      <circle cx="340" cy="60" r="38" fill="#d8e6b0" opacity=".5"/>
+      <circle cx="300" cy="190" r="30" fill="#2f4a2a" opacity=".7"/>
+      <circle cx="40" cy="260" r="34" fill="#e8e1d2" opacity=".35"/>
+      <circle cx="360" cy="300" r="44" fill="#6b8b55" opacity=".6"/>
+      <circle cx="150" cy="40" r="28" fill="#f1f3d9" opacity=".45"/>
+      <circle cx="370" cy="420" r="30" fill="#3f8a5a" opacity=".55"/>
+    </g>
+    <rect x="155" y="0" width="70" height="200" rx="30" fill="#3a3a2c" opacity=".45" filter="url(#${u}blur)"/>`
+  : `
+    <circle cx="200" cy="230" r="160" fill="${e.color}"/>
+    <g clip-path="url(#${u}clip)"><g filter="url(#${u}blur)" opacity=".5">
+      <circle cx="110" cy="130" r="50" fill="#fff" opacity=".35"/>
+      <circle cx="310" cy="320" r="60" fill="#000" opacity=".15"/>
+    </g></g>`;
+
+  const figure = `
+    <path d="M200 92 C292 92 322 162 318 244 C314 330 330 420 304 500 L96 500 C70 420 86 330 82 244 C78 162 108 92 200 92 Z" fill="url(#${u}hair)"/>
+    <path d="M168 300 L232 300 L238 400 C220 420 180 420 162 400 Z" fill="url(#${u}neck)"/>
+    <path d="M150 380 L200 470 L250 380 Z" fill="#17161a"/>
+    <path d="M6 500 C14 430 70 392 152 376 L192 470 L200 500 Z" fill="url(#${u}denim)"/>
+    <path d="M394 500 C386 430 330 392 248 376 L208 470 L200 500 Z" fill="url(#${u}denim)"/>
+    <g fill="none" stroke="#7d93aa" stroke-width="1.6" stroke-dasharray="4 4" opacity=".9">
+      <path d="M30 500 C40 448 80 416 136 400"/><path d="M370 500 C360 448 320 416 264 400"/><path d="M96 500 C100 470 112 450 130 440"/>
+    </g>
+    <path d="M148 352 L116 404 L176 476 L188 430 Z" fill="#bccede" stroke="#8aa1b8" stroke-width="1.5"/>
+    <path d="M252 352 L284 404 L224 476 L212 430 Z" fill="#b2c6d9" stroke="#8aa1b8" stroke-width="1.5"/>
+    <circle cx="214" cy="486" r="6" fill="#c8b28a" stroke="#8c7a5a" stroke-width="1.5"/>
+    <path d="M118 392 L330 500" stroke="#141316" stroke-width="11" stroke-linecap="round"/>
+    <path d="M126 250 C116 330 132 420 146 500 L182 500 C168 430 150 340 150 262 Z" fill="url(#${u}hairFront)"/>
+    <g fill="none" stroke="#9c7f5b" stroke-width="1" opacity=".55">
+      <path d="M136 280 C132 350 146 430 158 500"/><path d="M146 300 C144 370 158 440 170 500"/>
+    </g>
+
+    <path d="M200 118 C262 118 284 170 282 230 C280 290 245 335 200 338 C155 335 120 290 118 230 C116 170 138 118 200 118 Z" fill="url(#${u}skin)"/>
+    <ellipse cx="148" cy="270" rx="20" ry="11" fill="#e79a8e" opacity="${blush}" filter="url(#${u}soft)"/>
+    <ellipse cx="252" cy="270" rx="20" ry="11" fill="#e79a8e" opacity="${blush}" filter="url(#${u}soft)"/>
+
+    <path d="${bL}" fill="none" stroke="#a88565" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+    <path d="${bR}" fill="none" stroke="#a88565" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+    ${eye(161, eL, animated)}
+    ${eye(239, eR, animated)}
+
+    <path d="M197 236 C195 256 188 268 190 276 C195 283 205 283 211 277" fill="none" stroke="#c48d74" stroke-width="2.2" stroke-linecap="round"/>
+    ${MOUTHS[emo](u)}
+
+    <path d="M200 100 C158 100 122 132 116 192 C112 240 114 290 117 332 C121 292 123 250 126 214 C132 174 160 138 200 126 Z" fill="url(#${u}hairFront)"/>
+    <path d="M200 100 C242 100 278 132 284 192 C288 240 286 290 283 332 C279 292 277 250 274 214 C268 174 240 138 200 126 Z" fill="url(#${u}hairFront)"/>
+    <path d="M200 100 L200 128" stroke="#e9c7ad" stroke-width="2.5"/>
+    <g fill="none" stroke="#9c7f5b" stroke-width="1" opacity=".5">
+      <path d="M194 108 C168 116 144 146 134 200"/><path d="M206 108 C232 116 256 146 266 200"/>
+      <path d="M186 112 C158 126 134 166 126 250"/><path d="M214 112 C242 126 266 166 274 250"/>
+    </g>
+
+    <polygon points="128,204 146,193 190,195 192,228 178,250 142,250 128,232" fill="#fff" opacity=".1"/>
+    <polygon points="272,204 254,193 210,195 208,228 222,250 258,250 272,232" fill="#fff" opacity=".1"/>
+    <g fill="none" stroke="#111" stroke-width="7" stroke-linejoin="round">
+      <polygon points="128,204 146,193 190,195 192,228 178,250 142,250 128,232"/>
+      <polygon points="272,204 254,193 210,195 208,228 222,250 258,250 272,232"/>
+      <path d="M191 206 Q200 198 209 206"/>
+    </g>
+    <path d="M127 214 L128 204 L146 193" fill="none" stroke="url(#${u}temple)" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M273 214 L272 204 L254 193" fill="none" stroke="url(#${u}temple)" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M126 206 L116 204" stroke="#ff7a3a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M274 206 L284 204" stroke="#ff7a3a" stroke-width="6" stroke-linecap="round"/>`;
+
+  const body = stage
+    ? `<g class="${animated ? 'figure' : ''}">${figure}</g>`
+    : `<g clip-path="url(#${u}clip)">${figure}</g>
+       <circle cx="200" cy="230" r="160" fill="none" stroke="#fff" stroke-width="10"/>`;
+
+  return `<svg viewBox="${stage ? '0 0 400 500' : '30 60 340 340'}" role="img" aria-label="Ірина, емоція: ${e.name}">
+    <defs>
+      <radialGradient id="${u}bg" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#8fae6e"/><stop offset=".55" stop-color="#4e6f3d"/><stop offset="1" stop-color="#22341f"/></radialGradient>
+      <filter id="${u}blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="${u}soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <linearGradient id="${u}hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a88a66"/><stop offset=".45" stop-color="#c9ab82"/><stop offset="1" stop-color="#e6d2ae"/></linearGradient>
+      <linearGradient id="${u}hairFront" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b6976f"/><stop offset=".5" stop-color="#d8c09a"/><stop offset="1" stop-color="#b19168"/></linearGradient>
+      <radialGradient id="${u}skin" cx="48%" cy="42%" r="62%"><stop offset="0" stop-color="#f6d6c2"/><stop offset=".7" stop-color="#ebbfa6"/><stop offset="1" stop-color="#d9a68c"/></radialGradient>
+      <linearGradient id="${u}neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf9c83"/><stop offset=".4" stop-color="#e6b9a0"/></linearGradient>
+      <linearGradient id="${u}denim" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#c9d7e4"/><stop offset=".6" stop-color="#a9bfd3"/><stop offset="1" stop-color="#8ea7be"/></linearGradient>
+      <linearGradient id="${u}temple" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e8242c"/></linearGradient>
+      <linearGradient id="${u}lips" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d48e82"/><stop offset="1" stop-color="#e7aca0"/></linearGradient>
+      <clipPath id="${u}clip"><circle cx="200" cy="230" r="160"/></clipPath>
+    </defs>
+    ${bg}
+    ${body}
+    <g class="${animated ? 'extra' : ''}">${EXTRAS[emo]()}</g>
+  </svg>`;
+}
+
+/* ---------- сцена ---------- */
+const stage = document.getElementById('stage');
+const chips = document.getElementById('chips');
+const grid = document.getElementById('grid');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let current = 'calm';
+
+function show(emo) {
+  current = emo;
+  stage.innerHTML = avatar(emo, 'st', 'stage', true);
+  chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.emo === emo));
+}
+
+KEYS.forEach((k, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.dataset.emo = k;
+  b.textContent = `${EMO[k].icon} ${EMO[k].name}`;
+  b.title = `Клавіша ${i + 1}`;
+  b.onclick = () => show(k);
+  chips.append(b);
+});
+addEventListener('keydown', ev => {
+  const i = Number(ev.key) - 1;
+  if (KEYS[i]) show(KEYS[i]);
+});
+
+// очі стежать за курсором
+if (!reduce) {
+  addEventListener('pointermove', ev => {
+    const svg = stage.querySelector('svg');
+    if (!svg) return;
+    const r = svg.getBoundingClientRect();
+    const dx = (ev.clientX - (r.left + r.width / 2)) / r.width;
+    const dy = (ev.clientY - (r.top + r.height * .45)) / r.height;
+    const tx = Math.max(-1, Math.min(1, dx * 2)) * 2.5;
+    const ty = Math.max(-1, Math.min(1, dy * 2)) * 1.5;
+    stage.querySelectorAll('.pupil').forEach(p => p.setAttribute('transform', `translate(${tx.toFixed(2)} ${ty.toFixed(2)})`));
+  });
+}
+
+/* ---------- стікерпак ---------- */
+async function download(emo) {
+  const svg = avatar(emo, 'dl' + emo, 'sticker', false)
+    .replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"');
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = c.height = 1024;
+  c.getContext('2d').drawImage(img, 0, 0, 1024, 1024);
+  const a = document.createElement('a');
+  a.download = `iryna-${emo}.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+KEYS.forEach(k => {
+  const item = document.createElement('div');
+  item.className = 'item';
+  item.innerHTML = `
+    <div class="sticker" tabindex="0" role="button" aria-label="Показати «${EMO[k].name}» на сцені">${avatar(k, 'sk' + k, 'sticker', false)}</div>
+    <b>${EMO[k].icon} ${EMO[k].name}</b>
+    <small>${EMO[k].tag}</small>
+    <button class="dl">⬇ PNG</button>`;
+  const s = item.querySelector('.sticker');
+  s.onclick = () => { show(k); stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); };
+  s.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); s.click(); } };
+  item.querySelector('.dl').onclick = () => download(k);
+  grid.append(item);
+});
+
+document.getElementById('all').onclick = async () => {
+  for (const k of KEYS) { await download(k); await new Promise(r => setTimeout(r, 250)); }
+};
+
+show('calm');
+</script>
+</body>
+</html>

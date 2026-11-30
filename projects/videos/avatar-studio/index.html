@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Студія аватара</title>
+<style>
+  :root {
+    --bg: #0f1a12;
+    --card: #17241a;
+    --card2: #1e2e22;
+    --ink: #eef3ea;
+    --muted: #9fb19a;
+    --coral: #ff5a4e;
+    --yellow: #ffd24d;
+    --line: rgba(255,255,255,.09);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: radial-gradient(120% 70% at 50% 0%, #1d3020 0%, var(--bg) 60%);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 28px 16px 60px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  header { margin-bottom: 22px; }
+  h1 { font-size: clamp(1.4rem, 3.5vw, 2rem); }
+  h1 span { color: var(--coral); }
+  header p { color: var(--muted); margin-top: 4px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+
+  .preview { position: sticky; top: 16px; }
+  @media (max-width: 820px) { .preview { position: static; } }
+  canvas {
+    display: block; width: 100%; max-width: 380px; margin: 0 auto;
+    aspect-ratio: 9 / 16; border-radius: 24px;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px var(--line);
+    background: #22341f;
+  }
+  .rec-badge {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    background: var(--coral); color: #fff; font-weight: 700; font-size: .85rem;
+    padding: 6px 12px; border-radius: 999px; display: none;
+  }
+  .rec-badge.on { display: block; }
+  .meter { height: 6px; border-radius: 3px; background: var(--card2); margin: 12px auto 0; max-width: 380px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7fd07a, var(--yellow), var(--coral)); }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
+  .panel + .panel { margin-top: 16px; }
+  .panel h2 { font-size: 1rem; margin-bottom: 10px; }
+  .muted { color: var(--muted); font-size: .88rem; }
+
+  .prompter { min-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 10px; cursor: pointer; user-select: none; }
+  .prompter .now { font-size: clamp(1.2rem, 2.6vw, 1.6rem); font-weight: 700; line-height: 1.35; }
+  .prompter .next { color: var(--muted); }
+  .prompter .tag { display: inline-block; font-size: .78rem; padding: 3px 9px; border-radius: 999px; background: var(--card2); color: var(--muted); margin-bottom: 4px; }
+  .count { font-size: 4rem; font-weight: 800; text-align: center; color: var(--coral); }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  button {
+    font: inherit; font-size: .95rem; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card2); color: var(--ink); cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.primary { background: var(--coral); border-color: var(--coral); color: #fff; font-weight: 700; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+  label { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; color: var(--muted); cursor: pointer; }
+  .timer { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card2); color: var(--ink); }
+  .seg input:checked + span { color: #111; }
+  .seg label:has(input:checked) { background: var(--ink); color: #111; border-color: var(--ink); }
+  .seg label:has(input:focus-visible) { outline: 3px solid var(--coral); outline-offset: 2px; }
+  .src { margin-top: 12px; padding: 12px; border-radius: 14px; background: #121d15; border: 1px solid var(--line); }
+  .src[hidden] { display: none; }
+  .field { display: grid; gap: 4px; margin-top: 8px; }
+  .field span { font-size: .82rem; color: var(--muted); }
+  input[type=text], input[type=password], select {
+    font: inherit; font-size: .92rem; padding: 9px 12px; border-radius: 10px;
+    background: #0f1912; color: var(--ink); border: 1px solid var(--line); width: 100%;
+  }
+  input[type=file] { color: var(--muted); font-size: .88rem; max-width: 100%; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+  textarea {
+    width: 100%; min-height: 260px; resize: vertical;
+    background: #0f1912; color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px; font: .92rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tags code { background: var(--card2); padding: 3px 8px; border-radius: 8px; font-size: .82rem; }
+  .result a, .src a { color: var(--coral); font-weight: 700; }
+  .result video { width: 100%; max-width: 220px; border-radius: 14px; margin-top: 10px; display: block; }
+  .msg { margin-top: 10px; font-size: .9rem; color: var(--yellow); min-height: 1.2em; }
+
+  .covers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 520px) { .covers { grid-template-columns: repeat(3, 1fr); } }
+  .covers button { padding: 0; border-radius: 12px; overflow: hidden; background: #0f1912; aspect-ratio: 9 / 16; }
+  .covers img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Студія аватара <span>·</span> TikTok 9:16</h1>
+    <p>Голос → мультик говорить, емоції й субтитри йдуть за сценарієм → готове відео.</p>
+  </header>
+
+  <div class="layout">
+    <div class="preview">
+      <div style="position:relative">
+        <canvas id="cv" width="1080" height="1920" aria-label="Превʼю відео з аватаром"></canvas>
+        <div class="rec-badge" id="recBadge">● REC</div>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    </div>
+
+    <div>
+      <section class="panel">
+        <h2>Суфлер</h2>
+        <div class="prompter" id="prompter" title="Клікни або натисни Пробіл → наступний рядок"></div>
+        <div class="row">
+          <button id="prev" aria-label="Попередній рядок">◀</button>
+          <button id="next" aria-label="Наступний рядок">Далі ▶</button>
+          <span class="muted" id="navHint">Пробіл / → — далі, ← — назад</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Голос</h2>
+        <div class="seg" role="radiogroup" aria-label="Джерело голосу">
+          <label><input type="radio" name="src" value="mic" checked>🎙 Мікрофон</label>
+          <label><input type="radio" name="src" value="file">📁 Аудіофайл</label>
+          <label><input type="radio" name="src" value="eleven">🗣 ElevenLabs</label>
+        </div>
+
+        <div class="src" id="src-mic">
+          <p class="muted">Читаєш текст із суфлера наживо, губи рухаються під твій голос. Рядки перемикаєш Пробілом.</p>
+          <div class="row" style="margin-top:8px"><label><input type="checkbox" id="demo"> Демо без мікрофона</label></div>
+        </div>
+
+        <div class="src" id="src-file" hidden>
+          <p class="muted">Завантаж запис голосу (диктофон, CapCut, ElevenLabs…). Студія знайде паузи між фразами й сама розкладе рядки сценарію по часу. Найкраще працює, коли між рядками є паузи ~0,5 с.</p>
+          <div class="field"><span>Аудіо (mp3, m4a, wav)</span><input type="file" id="audioFile" accept="audio/*"></div>
+        </div>
+
+        <div class="src" id="src-eleven" hidden>
+          <p class="muted">Озвучка з тексту твоїм клонованим голосом. Таймінг кожного слова приходить разом зі звуком, тому субтитри й губи збігаються ідеально. Запит іде напряму з твого браузера в ElevenLabs.</p>
+          <div class="grid2">
+            <div class="field"><span>API-ключ</span><input type="password" id="elKey" autocomplete="off" placeholder="sk_…"></div>
+            <div class="field"><span>Voice ID (твій клон)</span><input type="text" id="elVoice" autocomplete="off" placeholder="напр. 21m00Tcm4TlvDq8ikWAM"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><span>Модель</span>
+              <select id="elModel">
+                <option value="eleven_multilingual_v2">Multilingual v2 (стабільна, українська)</option>
+                <option value="eleven_v3">Eleven v3 (емоційніша)</option>
+              </select>
+            </div>
+            <div class="field"><span>&nbsp;</span><label><input type="checkbox" id="elRemember"> Запам'ятати ключ на цьому комп'ютері</label></div>
+          </div>
+          <div class="row"><button id="elGen">✨ Згенерувати озвучку</button><span id="elOut" class="muted"></span></div>
+        </div>
+
+        <p class="muted" id="audioInfo" style="margin-top:10px"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Запис</h2>
+        <div class="grid2" style="margin-bottom:4px">
+          <div class="field"><span>Фон</span>
+            <select id="bgSel">
+              <option value="park">🌳 Парк</option>
+              <option value="code">💻 Код (термінал)</option>
+              <option value="lavender">💜 Лаванда</option>
+            </select>
+          </div>
+          <div class="field"><span>Субтитри</span>
+            <select id="capSel">
+              <option value="words">По словах (як у TikTok)</option>
+              <option value="line">Цілим рядком</option>
+              <option value="off">Без субтитрів</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button id="rehearse">🎙 Репетиція</button>
+          <button id="record" class="primary">⏺ Записати відео</button>
+          <button id="stop" disabled>⏹ Стоп</button>
+          <span class="timer" id="timer">0:00</span>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+        <div class="result" id="result"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Обкладинки</h2>
+        <p class="muted">Фон береться з налаштування «Фон». Заголовок і обличчя стоять у центрі кадру, бо в профілі TikTok обкладинки обрізаються до 3:4. Натисни на обкладинку, щоб зберегти PNG.</p>
+        <div class="covers" id="covers"></div>
+        <div class="row"><button id="coversAll">⬇ Усі 5 обкладинок (PNG)</button></div>
+      </section>
+
+      <section class="panel">
+        <h2>Сценарій</h2>
+        <div class="field" style="margin-top:0"><span>Епізод</span><select id="preset"></select></div>
+        <p class="muted" style="margin-top:10px">Один рядок = один субтитр. Тег на початку рядка задає емоцію.</p>
+        <div class="tags">
+          <code>[calm]</code><code>[smile]</code><code>[wink]</code><code>[wow]</code><code>[hmm]</code><code>[laugh]</code>
+        </div>
+        <textarea id="script" spellcheck="false" style="margin-top:10px"></textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================== Сценарії серії ================== */
+const SCRIPTS = {
+  ep1: { name: '1 · Цей мультик — не малюнок', text: `[wow] Цей мультик — не малюнок. Це код.
+[wink] І написала його не я.
+[smile] Привіт! Я Ірина, вчуся робити сайти, ролики й аватари.
+[calm] Мій помічник — Claude Code.
+[calm] Це AI від Anthropic, який сам пише код.
+[hmm] Звучить як магія? Ось як це працює.
+[calm] Я пишу звичайними словами: «намалюй мій аватар кодом».
+[smile] Він читає мій проєкт, пише файли і сам перевіряє результат…
+[wink] …і навіть знаходить свої помилки. Мені б так!
+[laugh] Перший раз мій аватар вийшов із заплющеними очима!
+[smile] Claude Code сам це помітив і виправив.
+[calm] Він працює в терміналі, у VS Code, у браузері й навіть з телефона.
+[wow] Я не програмістка, а вже маю сайт і цього мультика.
+[smile] Хочеш так само? Підпишись: у наступному ролику покажу перший крок.` },
+  ep2: { name: '2 · Перший крок: де відкрити Claude Code', text: `[smile] Обіцяла показати перший крок — тримай!
+[calm] Claude Code живе в кількох місцях.
+[calm] Перше: термінал на комп'ютері. Для сміливих.
+[wink] Друге: прямо в редакторі коду, наприклад у VS Code.
+[smile] Третє, моє улюблене: браузер, сайт claude.ai/code.
+[wow] Нічого не треба встановлювати!
+[calm] Потрібна платна підписка Claude і акаунт на GitHub.
+[hmm] GitHub — це що? Це хмарна шафка для твоїх проєктів.
+[calm] Створюєш там порожній репозиторій і підключаєш його до Claude.
+[smile] І пишеш першу фразу: «Зроби мені сторінку-візитку».
+[laugh] А далі просто дивишся, як воно саме все робить!
+[smile] Наступного разу покажу свій перший сайт. Підпишись, щоб не пропустити!` },
+  ep3: { name: '3 · Мій перший сайт', text: `[wow] Цей сайт я зробила за кілька вечорів. Без дизайнера.
+[smile] Показую, як це було.
+[calm] Я написала Claude Code: «Зроби преміальне портфоліо для мене».
+[hmm] Але так пишуть усі. Секрет — у деталях.
+[calm] Я додала кольори, настрій і анімації при скролі.
+[calm] І обов'язково: щоб гарно виглядало на телефоні.
+[smile] За кілька хвилин був готовий перший варіант.
+[wink] Не ідеальний. І це нормально!
+[calm] Далі я просто кажу, що змінити: «більше повітря», «інший шрифт».
+[laugh] Найсмішніше: я жодного разу не правила код руками!
+[smile] Весь сайт — один файл, відкривається просто в браузері.
+[wow] А викласти його в інтернет можна безкоштовно.
+[smile] Хочеш мої промпти для сайту? Пиши «сайт» у коментарях!` },
+  ep4: { name: '4 · Три помилки новачка', text: `[hmm] Три помилки, через які Claude Code «не працює».
+[wink] Спойлер: усі три я робила сама.
+[calm] Помилка перша: занадто короткий запит.
+[calm] «Зроби сайт» — і отримуєш сайт. Але не твій.
+[smile] Пиши, для кого, який настрій, які кольори. Як подрузі-дизайнерці.
+[calm] Помилка друга: не перевіряти результат.
+[hmm] Відкрий, натисни кожну кнопку, глянь на телефоні.
+[smile] Знайшла косяк? Опиши його словами, і він виправить.
+[calm] Помилка третя: просити все одним гігантським запитом.
+[wow] Краще маленькими кроками: шапка, потім блоки, потім анімації.
+[laugh] Я колись попросила все й одразу. Вийшов олів'є з кнопок!
+[smile] Збережи, щоб не повторювати. А яку помилку робиш ти?` },
+  ep5: { name: '5 · CLAUDE.md — пам\'ять для AI', text: `[hmm] Набридло щоразу пояснювати AI одне й те саме?
+[wow] У Claude Code є пам'ять. І це один файл.
+[calm] Він називається CLAUDE.md і лежить у папці проєкту.
+[calm] Claude читає його на початку кожної роботи.
+[smile] У моєму написано: «Відповідай українською, коротко, з легким гумором».
+[wink] І ще: «Я вчуся, тож пояснюй, чому зроблено саме так».
+[calm] Там же мої кольори, шрифти й структура папок.
+[smile] Тепер я не повторюю це в кожному запиті.
+[laugh] Він навіть жартує в моєму стилі. Ну, майже!
+[calm] Створити просто: команда /init, і Claude сам складе перший варіант.
+[smile] Хочеш мій шаблон? Пиши «пам'ять» у коментарях!` },
+};
+
+/* ================== Налаштування кадру ================== */
+const W = 1080, H = 1920;
+const VIEWBOX = '40 -110 320 569';            // кадр 9:16 навколо голови
+const SKIN = '#ecc1a8';
+const EMOJI = { calm: '😌', smile: '😊', wink: '😉', wow: '😮', hmm: '🤨', laugh: '😂' };
+
+/* ================== Обличчя ================== */
+const EYES = {
+  calm: ['open', 'open'], smile: ['smile', 'smile'], wink: ['closed', 'open'],
+  wow: ['wide', 'wide'], hmm: ['open', 'open'], laugh: ['closed', 'closed'],
+};
+const BROWS = {
+  calm:  ['M140 186 C154 178 172 178 186 184', 'M260 186 C246 178 228 178 214 184'],
+  smile: ['M140 184 C154 175 172 175 186 181', 'M260 184 C246 175 228 175 214 181'],
+  wink:  ['M140 190 C154 186 172 186 186 190', 'M260 182 C246 172 228 172 214 179'],
+  wow:   ['M140 176 C154 162 172 162 186 170', 'M260 176 C246 162 228 162 214 170'],
+  hmm:   ['M140 185 C154 184 172 186 186 191', 'M260 174 C246 162 228 164 214 175'],
+  laugh: ['M140 181 C154 171 172 171 186 178', 'M260 181 C246 171 228 171 214 178'],
+};
+const MOUTH = {
+  calm:  { w: 54, cy: 300, ry: 0,  dip: 0, max: 12, base: 0,  teeth: true },
+  smile: { w: 64, cy: 296, ry: 0,  dip: 7, max: 14, base: 3,  teeth: true },
+  wink:  { w: 58, cy: 299, ry: -7, dip: 4, max: 12, base: 1,  teeth: true },
+  hmm:   { w: 50, cy: 302, ry: -6, dip: 0, max: 9,  base: 0,  teeth: true },
+  wow:   { w: 30, cy: 300, ry: 0,  dip: 0, max: 14, base: 10, teeth: false },
+  laugh: { w: 70, cy: 294, ry: 0,  dip: 9, max: 22, base: 9,  teeth: true },
+};
+
+function eye(cx, type, blink) {
+  if (type !== 'closed' && blink > .5) type = 'flat';
+  if (type === 'closed') return `<path d="M${cx-16} 227 Q${cx} 213 ${cx+16} 227" fill="none" stroke="#4a3a2e" stroke-width="3" stroke-linecap="round"/>`;
+  if (type === 'flat')   return `<path d="M${cx-16} 223 Q${cx} 228 ${cx+16} 223" fill="none" stroke="#4a3a2e" stroke-width="2.6" stroke-linecap="round"/>`;
+  const wide = type === 'wide', r = wide ? 6.4 : 5.6;
+  const { px, py } = state;
+  const white = wide
+    ? `<ellipse cx="${cx}" cy="223" rx="14" ry="10.5" fill="#fbf4ef"/>`
+    : `<path d="M${cx-15} 224 C${cx-7} 215 ${cx+7} 215 ${cx+15} 224 C${cx+7} 231 ${cx-7} 231 ${cx-15} 224 Z" fill="#fbf4ef"/>`;
+  const pupil = `<g transform="translate(${px.toFixed(2)} ${py.toFixed(2)})"><circle cx="${cx}" cy="224" r="${r}" fill="#7d8a6c"/><circle cx="${cx}" cy="224" r="${(r*.46).toFixed(1)}" fill="#1d1d1b"/><circle cx="${cx+2}" cy="222" r="1.4" fill="#fff"/></g>`;
+  const lash = wide
+    ? `<path d="M${cx-16} 220 C${cx-8} 208 ${cx+8} 208 ${cx+16} 220" fill="none" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>`
+    : `<path d="M${cx-17} 223 C${cx-8} 213 ${cx+8} 213 ${cx+17} 223" fill="none" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>`;
+  const happy = type === 'smile'
+    ? `<path d="M${cx-19} 234 Q${cx} 219 ${cx+19} 234 Z" fill="${SKIN}"/><path d="M${cx-14} 229 Q${cx} 222 ${cx+14} 229" fill="none" stroke="#c99079" stroke-width="1.4"/>`
+    : '';
+  return white + pupil + happy + lash;
+}
+
+// Рот, що говорить: open = 0…1 (гучність голосу)
+function mouth(emo, open) {
+  const m = MOUTH[emo];
+  const h = m.base + m.max * open;
+  if (emo === 'wow') {
+    const ry = 7 + h * .55, rx = 11 + open * 3, cy = 304 + ry * .4;
+    return `<ellipse cx="200" cy="${cy}" rx="${rx}" ry="${ry}" fill="#5e2329" stroke="url(#lips)" stroke-width="6"/>
+      <ellipse cx="200" cy="${cy + ry * .55}" rx="${rx * .5}" ry="${ry * .3}" fill="#b2545a" opacity=".7"/>`;
+  }
+  const L = 200 - m.w / 2, R = 200 + m.w / 2, Ly = m.cy, Ry = m.cy + m.ry;
+  const mid = (Ly + Ry) / 2;
+  const q = y => 2 * y - mid;
+  const topY = mid + 1 + m.dip * .5;
+  const botY = mid + 1 + m.dip + h;
+  const hole = `M${L} ${Ly} Q200 ${q(topY)} ${R} ${Ry} Q200 ${q(botY)} ${L} ${Ly} Z`;
+  let s = `<path d="M${L} ${Ly} Q200 ${q(botY)} ${R} ${Ry} Q200 ${q(botY + 9)} ${L} ${Ly} Z" fill="url(#lips)"/>`;
+  s += `<path d="${hole}" fill="#5e2329"/>`;
+  if (m.teeth && h > 2.5) {
+    const tb = Math.min(6.5, h * .55);
+    s += `<clipPath id="mc"><path d="${hole}"/></clipPath><g clip-path="url(#mc)">
+      <path d="M${L} ${Ly-3} Q200 ${q(topY)-3} ${R} ${Ry-3} L${R} ${Ry+tb-2} Q200 ${q(topY+tb)} ${L} ${Ly+tb-2} Z" fill="#fff"/>
+      <path d="M187.5 ${topY} v${tb} M212.5 ${topY} v${tb}" stroke="#e3d6d2" stroke-width=".9"/>
+      <path d="M198.7 ${topY-2} h2.6 l.5 ${tb+2} h-3.6 Z" fill="#5e2329"/>
+    </g>`;
+  }
+  s += `<path d="M${L-1} ${Ly} C${L+10} ${Ly-9} 195 ${topY-9} 200 ${topY-5} C205 ${topY-9} ${R-10} ${Ry-9} ${R+1} ${Ry} Q200 ${q(topY)} ${L-1} ${Ly} Z" fill="#c9837a"/>`;
+  if (m.dip > 3) s += `<path d="M${L-4} ${Ly-3} q2 3 5 3 M${R+4} ${Ry-3} q-2 3 -5 3" stroke="#c48d74" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  return s;
+}
+
+function heart(x, y, s, fill) {
+  return `<path d="M${x} ${y+s*.3} C${x} ${y}, ${x-s*.5} ${y}, ${x-s*.5} ${y+s*.3} C${x-s*.5} ${y+s*.6}, ${x} ${y+s*.8}, ${x} ${y+s} C${x} ${y+s*.8}, ${x+s*.5} ${y+s*.6}, ${x+s*.5} ${y+s*.3} C${x+s*.5} ${y}, ${x} ${y}, ${x} ${y+s*.3} Z" fill="${fill}"/>`;
+}
+function sparkle(x, y, s, fill) {
+  return `<path d="M${x} ${y-s} Q${x+s*.18} ${y-s*.18} ${x+s} ${y} Q${x+s*.18} ${y+s*.18} ${x} ${y+s} Q${x-s*.18} ${y+s*.18} ${x-s} ${y} Q${x-s*.18} ${y-s*.18} ${x} ${y-s} Z" fill="${fill}"/>`;
+}
+const EXTRAS = {
+  calm: () => '',
+  smile: () => heart(316, 112, 30, '#ff5a6e') + heart(84, 150, 20, '#ff8a9a'),
+  wink: () => sparkle(312, 138, 20, '#fff6c9') + sparkle(336, 178, 9, '#fff6c9'),
+  wow: () => `<g stroke="#fff3b0" stroke-width="6" stroke-linecap="round"><path d="M300 110 L314 92"/><path d="M318 132 L338 124"/><path d="M290 96 L294 76"/><path d="M100 110 L86 92"/><path d="M82 132 L62 124"/><path d="M110 96 L106 76"/></g>`,
+  hmm: () => `<path d="M302 112 C302 90 334 90 334 112 C334 128 318 128 318 144" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="318" cy="162" r="5.5" fill="#fff"/>`,
+  laugh: () => `<g font-family="system-ui, sans-serif" font-weight="800" fill="#fff"><text x="296" y="128" font-size="30" transform="rotate(14 296 128)">ха</text><text x="318" y="168" font-size="22" transform="rotate(14 318 168)">ха</text><text x="64" y="140" font-size="26" transform="rotate(-14 64 140)">ха</text></g>`,
+};
+
+/* ================== Збірка кадру аватара ================== */
+function buildSvg(vb = VIEWBOX) {
+  const { emo, open, blink, t } = state;
+  const [eL, eR] = EYES[emo], [bL, bR] = BROWS[emo];
+  const blush = emo === 'smile' || emo === 'laugh' ? .6 : emo === 'wink' ? .45 : .35;
+  const laughBob = emo === 'laugh' ? Math.sin(t * 16) * 3 * Math.min(1, open * 2) : 0;
+  const bob = Math.sin(t * 1.3) * 2 - open * 2 + laughBob;
+  const tilt = Math.sin(t * .7) * 1.2 + (emo === 'hmm' ? -3 : 0) + (emo === 'wink' ? 2 : 0);
+  const float = Math.sin(t * 2.2) * 5;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${vb}">
+  <defs>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a88a66"/><stop offset=".45" stop-color="#c9ab82"/><stop offset="1" stop-color="#e6d2ae"/></linearGradient>
+    <linearGradient id="hairFront" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b6976f"/><stop offset=".5" stop-color="#d8c09a"/><stop offset="1" stop-color="#b19168"/></linearGradient>
+    <radialGradient id="skin" cx="48%" cy="42%" r="62%"><stop offset="0" stop-color="#f6d6c2"/><stop offset=".7" stop-color="#ebbfa6"/><stop offset="1" stop-color="#d9a68c"/></radialGradient>
+    <linearGradient id="neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf9c83"/><stop offset=".4" stop-color="#e6b9a0"/></linearGradient>
+    <linearGradient id="denim" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#c9d7e4"/><stop offset=".6" stop-color="#a9bfd3"/><stop offset="1" stop-color="#8ea7be"/></linearGradient>
+    <linearGradient id="temple" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e8242c"/></linearGradient>
+    <linearGradient id="lips" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d48e82"/><stop offset="1" stop-color="#e7aca0"/></linearGradient>
+  </defs>
+  <g transform="translate(0 ${bob.toFixed(2)}) rotate(${tilt.toFixed(2)} 200 400)">
+    <path d="M200 92 C292 92 322 162 318 244 C314 330 330 420 304 520 L96 520 C70 420 86 330 82 244 C78 162 108 92 200 92 Z" fill="url(#hair)"/>
+    <path d="M168 300 L232 300 L238 400 C220 420 180 420 162 400 Z" fill="url(#neck)"/>
+    <path d="M150 380 L200 470 L250 380 Z" fill="#17161a"/>
+    <path d="M-10 520 C14 430 70 392 152 376 L192 470 L200 520 Z" fill="url(#denim)"/>
+    <path d="M410 520 C386 430 330 392 248 376 L208 470 L200 520 Z" fill="url(#denim)"/>
+    <g fill="none" stroke="#7d93aa" stroke-width="1.6" stroke-dasharray="4 4" opacity=".9"><path d="M30 500 C40 448 80 416 136 400"/><path d="M370 500 C360 448 320 416 264 400"/></g>
+    <path d="M148 352 L116 404 L176 476 L188 430 Z" fill="#bccede" stroke="#8aa1b8" stroke-width="1.5"/>
+    <path d="M252 352 L284 404 L224 476 L212 430 Z" fill="#b2c6d9" stroke="#8aa1b8" stroke-width="1.5"/>
+    <path d="M118 392 L340 505" stroke="#141316" stroke-width="11" stroke-linecap="round"/>
+    <path d="M126 250 C116 330 132 420 146 520 L182 520 C168 430 150 340 150 262 Z" fill="url(#hairFront)"/>
+    <path d="M200 118 C262 118 284 170 282 230 C280 290 245 335 200 338 C155 335 120 290 118 230 C116 170 138 118 200 118 Z" fill="url(#skin)"/>
+    <ellipse cx="148" cy="270" rx="20" ry="11" fill="#e79a8e" opacity="${blush}" filter="url(#soft)"/>
+    <ellipse cx="252" cy="270" rx="20" ry="11" fill="#e79a8e" opacity="${blush}" filter="url(#soft)"/>
+    <path d="${bL}" fill="none" stroke="#a88565" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+    <path d="${bR}" fill="none" stroke="#a88565" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+    ${eye(161, eL, blink)}${eye(239, eR, blink)}
+    <path d="M197 236 C195 256 188 268 190 276 C195 283 205 283 211 277" fill="none" stroke="#c48d74" stroke-width="2.2" stroke-linecap="round"/>
+    ${mouth(emo, open)}
+    <path d="M200 100 C158 100 122 132 116 192 C112 240 114 290 117 332 C121 292 123 250 126 214 C132 174 160 138 200 126 Z" fill="url(#hairFront)"/>
+    <path d="M200 100 C242 100 278 132 284 192 C288 240 286 290 283 332 C279 292 277 250 274 214 C268 174 240 138 200 126 Z" fill="url(#hairFront)"/>
+    <path d="M200 100 L200 128" stroke="#e9c7ad" stroke-width="2.5"/>
+    <g fill="none" stroke="#9c7f5b" stroke-width="1" opacity=".5"><path d="M194 108 C168 116 144 146 134 200"/><path d="M206 108 C232 116 256 146 266 200"/><path d="M186 112 C158 126 134 166 126 250"/><path d="M214 112 C242 126 266 166 274 250"/></g>
+    <polygon points="128,204 146,193 190,195 192,228 178,250 142,250 128,232" fill="#fff" opacity=".1"/>
+    <polygon points="272,204 254,193 210,195 208,228 222,250 258,250 272,232" fill="#fff" opacity=".1"/>
+    <g fill="none" stroke="#111" stroke-width="7" stroke-linejoin="round">
+      <polygon points="128,204 146,193 190,195 192,228 178,250 142,250 128,232"/>
+      <polygon points="272,204 254,193 210,195 208,228 222,250 258,250 272,232"/>
+      <path d="M191 206 Q200 198 209 206"/>
+    </g>
+    <path d="M127 214 L128 204 L146 193" fill="none" stroke="url(#temple)" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M273 214 L272 204 L254 193" fill="none" stroke="url(#temple)" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M126 206 L116 204" stroke="#ff7a3a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M274 206 L284 204" stroke="#ff7a3a" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(0 ${float.toFixed(2)})">${EXTRAS[emo]()}</g>
+</svg>`;
+}
+
+/* ================== Фони ================== */
+function mkCanvas() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+function orbs(c, list, blur) {
+  c.filter = `blur(${blur}px)`;
+  list.forEach(([x, y, r, col, a]) => { c.globalAlpha = a; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); });
+  c.globalAlpha = 1; c.filter = 'none';
+}
+const BG = {};
+BG.park = (() => {
+  const cv = mkCanvas(), c = cv.getContext('2d');
+  const g = c.createRadialGradient(540, 760, 60, 540, 760, 1400);
+  g.addColorStop(0, '#8fae6e'); g.addColorStop(.55, '#4e6f3d'); g.addColorStop(1, '#1e2f1b');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  orbs(c, [[120, 420, 150, '#b9d08f', .55], [960, 300, 130, '#d8e6b0', .5], [880, 900, 100, '#2f4a2a', .7],
+    [90, 1150, 120, '#e8e1d2', .35], [1000, 1250, 150, '#6b8b55', .6], [380, 180, 100, '#f1f3d9', .45],
+    [1020, 1700, 110, '#3f8a5a', .55], [60, 1650, 120, '#9bbd7a', .45]], 38);
+  c.filter = 'blur(38px)'; c.globalAlpha = .45; c.fillStyle = '#3a3a2c';
+  c.beginPath(); c.roundRect(430, -50, 230, 900, 100); c.fill();
+  c.globalAlpha = 1; c.filter = 'none';
+  return cv;
+})();
+BG.lavender = (() => {
+  const cv = mkCanvas(), c = cv.getContext('2d');
+  const g = c.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#c9b8ff'); g.addColorStop(.5, '#8d6cff'); g.addColorStop(1, '#3d2a8f');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  orbs(c, [[160, 380, 170, '#ffb3d9', .55], [930, 260, 150, '#ffffff', .35], [980, 1100, 190, '#ff8ac2', .35],
+    [80, 1300, 160, '#b59cff', .6], [600, 1750, 200, '#ffd1ec', .3]], 46);
+  return cv;
+})();
+// Вікно терміналу: статична частина + рядки коду, що прокручуються
+const WIN = { x: 60, y: 560, w: 960, h: 940, bar: 64 };
+BG.code = (() => {
+  const cv = mkCanvas(), c = cv.getContext('2d');
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#11151f'); g.addColorStop(1, '#07090d');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  orbs(c, [[180, 500, 220, '#7c5cff', .35], [950, 1500, 240, '#ff5a4e', .22], [900, 380, 160, '#3fa9bf', .25]], 60);
+  c.fillStyle = '#0d1117'; c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 3;
+  c.beginPath(); c.roundRect(WIN.x, WIN.y, WIN.w, WIN.h, 30); c.fill(); c.stroke();
+  c.fillStyle = '#161b24';
+  c.beginPath(); c.roundRect(WIN.x, WIN.y, WIN.w, WIN.bar, [30, 30, 0, 0]); c.fill();
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(WIN.x + 40 + i * 36, WIN.y + 32, 11, 0, Math.PI * 2); c.fill(); });
+  c.fillStyle = '#8b949e'; c.font = '26px ui-monospace, Menlo, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('claude — ~/studio-iryny', W / 2, WIN.y + 33);
+  return cv;
+})();
+const CODE_LINES = [
+  ['> намалюй мій аватар кодом', '#ffd24d'],
+  ['● Читаю projects/avatars/iryna.md', '#8b949e'],
+  ['● Пишу code-portrait/index.html', '#8b949e'],
+  ['<svg viewBox="0 0 400 500">', '#79c0ff'],
+  ['  <polygon points="128,204 146,193 …"/>', '#d2a8ff'],
+  ['  <path d="M200 92 C292 92 322 162 …"/>', '#d2a8ff'],
+  ['</svg>', '#79c0ff'],
+  ['✓ Відкриваю в браузері, роблю скриншот', '#7ee787'],
+  ['! Очі заплющені — виправляю', '#ffa657'],
+  ['.lid { transform: scaleY(0) }', '#79c0ff'],
+  ['✓ Готово: очі відкриті', '#7ee787'],
+  ['git commit -m "Add avatar"', '#e6edf3'],
+  ['git push', '#e6edf3'],
+  ['', ''],
+];
+function drawBg(c, t) {
+  c.drawImage(BG[settings.bg] || BG.park, 0, 0);
+  if (settings.bg !== 'code') return;
+  const top = WIN.y + WIN.bar + 10, bottom = WIN.y + WIN.h - 16, lh = 50;
+  c.save();
+  c.beginPath(); c.rect(WIN.x + 10, top, WIN.w - 20, bottom - top); c.clip();
+  c.font = '30px ui-monospace, SFMono-Regular, Menlo, monospace'; c.textAlign = 'left'; c.textBaseline = 'top';
+  const total = CODE_LINES.length * lh, off = (t * 26) % total;
+  for (let k = 0; k < CODE_LINES.length * 2 + 2; k++) {
+    const y = top + 14 + k * lh - off;
+    if (y < top - lh || y > bottom) continue;
+    const [txt, col] = CODE_LINES[k % CODE_LINES.length];
+    c.fillStyle = col || '#e6edf3'; c.fillText(txt, WIN.x + 36, y);
+  }
+  if (Math.floor(t * 2) % 2) { c.fillStyle = '#e6edf3'; c.fillRect(WIN.x + 36, bottom - 44, 16, 32); }
+  c.restore();
+}
+
+/* ================== Субтитри (по словах) ================== */
+function layoutCaption(c, words) {
+  let size = 66, rows;
+  const font = s => `800 ${s}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  do {
+    c.font = font(size);
+    const space = c.measureText(' ').width * 1.7;  // запас під «вистрибування» слова
+    rows = []; let cur = [], wsum = 0;
+    words.forEach((w, i) => {
+      const ww = c.measureText(w).width;
+      if (cur.length && wsum + space + ww > 900) { rows.push({ items: cur, width: wsum }); cur = []; wsum = 0; }
+      wsum += (cur.length ? space : 0) + ww; cur.push({ i, w, ww });
+    });
+    if (cur.length) rows.push({ items: cur, width: wsum });
+    rows.space = space;
+    if (rows.length <= 3) break;
+    size -= 4;
+  } while (size > 42);
+  const lh = size * 1.24, pos = [];
+  rows.forEach((r, ri) => {
+    let x = W / 2 - r.width / 2;
+    r.items.forEach(it => { pos[it.i] = { x: x + it.ww / 2, y: 250 + ri * lh + size / 2, w: it.w }; x += it.ww + rows.space; });
+  });
+  return { pos, font: font(size), size };
+}
+function drawCaption(c, t) {
+  const cs = captionState();
+  if (!cs || !cs.words.length) return;
+  const { pos, font, size } = layoutCaption(c, cs.words);
+  c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  for (let i = 0; i < cs.n; i++) {
+    if (revealAt[i] == null) revealAt[i] = t;
+    const age = t - revealAt[i];
+    const sc = settings.cap === 'words' && age < .18 ? 1 + .22 * (1 - age / .18) : 1;
+    const p = pos[i];
+    c.save(); c.translate(p.x, p.y); c.scale(sc, sc);
+    c.lineWidth = size * .2; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(p.w, 0, 0);
+    c.fillStyle = settings.cap === 'words' && i === cs.n - 1 && cs.n < cs.words.length + 1 && cs.live ? '#ffd24d' : '#fff';
+    c.fillText(p.w, 0, 0);
+    c.restore();
+  }
+}
+// скільки слів поточного рядка показати
+function captionState() {
+  if (settings.cap === 'off' || mode === 'countdown') return null;
+  const l = lines[idx];
+  if (!l) return null;
+  const words = l.text.split(/\s+/).filter(Boolean);
+  if (settings.cap === 'line' || mode === 'idle') return { words, n: words.length, live: false };
+  if (playing() && timeline && timeline.lines[idx]) {
+    const at = audioEl.currentTime;
+    return { words, n: timeline.lines[idx].words.filter(w => w <= at + .04).length, live: true };
+  }
+  if (source === 'mic') {
+    let cum = 0, n = 0;
+    for (const w of words) { if (cum < lineProgress) n++; cum += w.length + 1; }
+    return { words, n, live: n < words.length };
+  }
+  return { words, n: words.length, live: false };
+}
+
+/* ================== Стан ================== */
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem('studio.' + k); } catch { return null; } },
+                set: (k, v) => { try { localStorage.setItem('studio.' + k, v); } catch {} },
+                del: k => { try { localStorage.removeItem('studio.' + k); } catch {} } };
+const state = { emo: 'smile', open: 0, blink: 0, px: 0, py: 0, t: 0 };
+const settings = { bg: store.get('bg') || 'park',  // Парк — фон серії cap: store.get('cap') || 'words' };
+const cv = $('cv'), ctx = cv.getContext('2d'), msg = $('msg');
+let lines = [], idx = 0, revealAt = [], lineProgress = 0;
+let source = 'mic', mode = 'idle';                 // idle | live | countdown | rec
+let audioCtx = null, analyser = null, buf = null, recDest = null;
+let micStream = null, micNode = null, audioEl = null, fileNode = null, timeline = null;
+let recorder = null, chunks = [], recStart = 0;
+let nextBlink = 2, gazeT = 0, gaze = [0, 0];
+const playing = () => audioEl && !audioEl.paused && !audioEl.ended;
+
+/* ================== Сценарій і суфлер ================== */
+function parseScript() {
+  let emo = 'calm';
+  lines = $('script').value.split('\n').map(s => s.trim()).filter(Boolean).map(s => {
+    const m = s.match(/^\[(\w+)\]\s*(.*)$/);
+    if (m && MOUTH[m[1]]) { emo = m[1]; s = m[2]; }
+    return { emo, text: s };
+  }).filter(l => l.text);
+  idx = Math.min(idx, Math.max(0, lines.length - 1));
+}
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function showLine() {
+  const l = lines[idx];
+  revealAt = []; lineProgress = 0;
+  if (!l) { $('prompter').innerHTML = '<div class="muted">Сценарій порожній.</div>'; return; }
+  state.emo = l.emo;
+  const n = lines[idx + 1];
+  const auto = source !== 'mic';
+  $('prompter').innerHTML = `<div><span class="tag">${idx + 1}/${lines.length} · ${EMOJI[l.emo]} ${l.emo}</span><div class="now">${esc(l.text)}</div></div>`
+    + (n ? `<div class="next">Далі: ${esc(n.text)}</div>` : `<div class="next">${auto ? 'Останній рядок.' : 'Останній рядок. «Далі» завершить запис.'}</div>`);
+}
+function go(d) {
+  if (mode === 'countdown' || playing()) return;
+  if (d > 0 && idx >= lines.length - 1) { if (mode === 'rec') stopRec(); return; }
+  idx = Math.max(0, Math.min(lines.length - 1, idx + d));
+  showLine();
+}
+
+/* ================== Звук ================== */
+function ensureAudio() {
+  if (audioCtx) { audioCtx.resume(); return; }
+  audioCtx = new AudioContext();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 1024;
+  buf = new Float32Array(analyser.fftSize);
+  recDest = audioCtx.createMediaStreamDestination();
+}
+function route() {
+  // до аналізатора і в запис іде лише активне джерело
+  [micNode, fileNode].forEach(n => { try { n && n.disconnect(); } catch {} });
+  if (source === 'mic' && micNode) { micNode.connect(analyser); micNode.connect(recDest); }
+  if (source !== 'mic' && fileNode) { fileNode.connect(analyser); fileNode.connect(recDest); fileNode.connect(audioCtx.destination); }
+}
+async function startMic() {
+  if ($('demo').checked || micNode) return true;
+  try {
+    ensureAudio();
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    micNode = audioCtx.createMediaStreamSource(micStream);
+    route();
+    return true;
+  } catch (e) {
+    msg.textContent = 'Немає доступу до мікрофона. Дозволь його в браузері або увімкни «Демо без мікрофона».';
+    return false;
+  }
+}
+function level(t) {
+  if (source === 'mic' && $('demo').checked) {
+    if (mode === 'idle' || mode === 'countdown') return 0;
+    const phrase = Math.sin(t * 1.7) > -.6 ? 1 : 0;
+    return phrase * Math.max(0, .55 + .45 * Math.sin(t * 17) * Math.sin(t * 5.3 + 1));
+  }
+  if (!analyser) return 0;
+  if (source !== 'mic' && !playing()) return 0;
+  analyser.getFloatTimeDomainData(buf);
+  let s = 0; for (const v of buf) s += v * v;
+  return Math.max(0, Math.min(1, (Math.sqrt(s / buf.length) - .012) * 9));
+}
+
+// Аудіо → таймлайн рядків і слів
+async function loadAudio(blob, alignment, alignedText) {
+  ensureAudio();
+  parseScript();
+  if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); }
+  audioEl = new Audio(URL.createObjectURL(blob));
+  audioEl.preload = 'auto';
+  fileNode = audioCtx.createMediaElementSource(audioEl);
+  route();
+  audioEl.onended = () => {
+    if (mode === 'rec') setTimeout(stopRec, 700);
+    else if (mode === 'live') { mode = 'idle'; msg.textContent = 'Прослухано. Якщо все гаразд, тисни «Записати відео».'; }
+  };
+  const decoded = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+  let how = 'за паузами в голосі';
+  timeline = alignment ? fromAlignment(alignment, alignedText) : null;
+  if (timeline) how = 'за таймінгом ElevenLabs (точно)';
+  else timeline = fromSegments(findSpeech(decoded), decoded.duration);
+  const n = lines.length, word = n % 10 === 1 && n % 100 !== 11 ? 'рядок' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'рядки' : 'рядків';
+  $('audioInfo').textContent = `🔊 Аудіо ${decoded.duration.toFixed(1)} с · ${n} ${word} розкладено ${how}. Натисни «Прослухати», щоб перевірити.`;
+  idx = 0; showLine();
+}
+function findSpeech(ab) {
+  const ch = ab.getChannelData(0), sr = ab.sampleRate, win = Math.floor(sr * .02);
+  const rms = [];
+  for (let i = 0; i + win <= ch.length; i += win) { let s = 0; for (let j = i; j < i + win; j++) s += ch[j] * ch[j]; rms.push(Math.sqrt(s / win)); }
+  const sorted = [...rms].sort((a, b) => a - b);
+  const thr = Math.max(.008, sorted[Math.floor(sorted.length * .9)] * .12);
+  const segs = [];
+  let start = -1;
+  rms.forEach((v, i) => {
+    if (v > thr && start < 0) start = i;
+    if ((v <= thr || i === rms.length - 1) && start >= 0) { segs.push([start * .02, i * .02]); start = -1; }
+  });
+  const merged = [];                                   // склеюємо паузи < 0.25 с (між словами)
+  segs.forEach(s => { const p = merged[merged.length - 1]; if (p && s[0] - p[1] < .25) p[1] = s[1]; else merged.push([...s]); });
+  return merged.filter(s => s[1] - s[0] > .12);
+}
+function wordsTimed(text, s, e) {
+  const ws = text.split(/\s+/).filter(Boolean);
+  const total = ws.reduce((a, w) => a + w.length + 1, 0);
+  let cum = 0;
+  return ws.map(w => { const t = s + (e - s) * cum / total; cum += w.length + 1; return t; });
+}
+function fromSegments(segs, dur) {
+  const n = lines.length;
+  let spans;
+  if (segs.length >= n && n > 0) {
+    // межі рядків = n-1 найдовших пауз
+    const gaps = segs.slice(1).map((s, i) => ({ i, len: s[0] - segs[i][1] }));
+    const cut = gaps.sort((a, b) => b.len - a.len).slice(0, n - 1).map(g => g.i).sort((a, b) => a - b);
+    spans = []; let from = 0;
+    [...cut, segs.length - 1].forEach(ci => { spans.push([segs[from][0], segs[ci][1]]); from = ci + 1; });
+  } else {
+    // пауз замало — ділимо час пропорційно довжині рядків
+    const s0 = segs.length ? segs[0][0] : 0, e0 = segs.length ? segs[segs.length - 1][1] : dur;
+    const total = lines.reduce((a, l) => a + l.text.length, 0) || 1;
+    let cum = 0;
+    spans = lines.map(l => { const s = s0 + (e0 - s0) * cum / total; cum += l.text.length; return [s, s0 + (e0 - s0) * cum / total]; });
+  }
+  return { lines: spans.map(([s, e], i) => ({ start: s, words: wordsTimed(lines[i].text, s, e) })) };
+}
+function fromAlignment(al, text) {
+  if (!al || !al.characters || al.characters.length !== text.length) return null;
+  const st = al.character_start_times_seconds;
+  let off = 0;
+  const out = lines.map(l => {
+    const ws = [...l.text.matchAll(/\S+/g)].map(m => st[off + m.index]);
+    off += l.text.length + 1;
+    return { start: ws[0] ?? 0, words: ws };
+  });
+  return out.every(l => l.words.every(Number.isFinite)) ? { lines: out } : null;
+}
+
+async function genEleven() {
+  const key = $('elKey').value.trim(), voice = $('elVoice').value.trim(), model = $('elModel').value;
+  if (!key || !voice) { msg.textContent = 'Встав API-ключ і Voice ID.'; return; }
+  if ($('elRemember').checked) store.set('elKey', key); else store.del('elKey');
+  store.set('elVoice', voice); store.set('elModel', model);
+  parseScript();
+  const text = lines.map(l => l.text).join('\n');
+  $('elGen').disabled = true; msg.textContent = 'Генерую озвучку… (10–30 с)';
+  try {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`, {
+      method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, model_id: model, voice_settings: { stability: .45, similarity_boost: .8, style: .3 } }),
+    });
+    if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 180)}`);
+    const j = await r.json();
+    const bytes = Uint8Array.from(atob(j.audio_base64), c => c.charCodeAt(0));
+    const blob = new Blob([bytes], { type: 'audio/mpeg' });
+    await loadAudio(blob, j.alignment, text);
+    const url = URL.createObjectURL(blob);
+    $('elOut').innerHTML = `✅ <a href="${url}" download="ozvuchka.mp3">зберегти mp3</a>`;
+    msg.textContent = 'Озвучка готова. Тисни «Прослухати» або одразу «Записати відео».';
+  } catch (e) {
+    msg.textContent = 'ElevenLabs не відповів: ' + e.message + '. Перевір ключ, Voice ID і баланс символів.';
+  } finally { $('elGen').disabled = false; }
+}
+
+/* ================== Анімація ================== */
+let busy = false, last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  state.t += dt;
+  const t = state.t;
+
+  // автоперемикання рядків за таймлайном аудіо
+  if (playing() && timeline) {
+    const at = audioEl.currentTime;
+    let i = 0; timeline.lines.forEach((l, k) => { if (l.start <= at + .03) i = k; });
+    if (i !== idx) { idx = i; showLine(); }
+  }
+
+  const target = level(t);
+  state.open += (target - state.open) * (target > state.open ? .6 : .3);
+  if (source === 'mic' && (mode === 'live' || mode === 'rec') && target > .1) lineProgress += dt * 15;
+  $('meter').style.width = (target * 100).toFixed(0) + '%';
+
+  nextBlink -= dt;
+  if (nextBlink < 0) { state.blink = 1; if (nextBlink < -.12) { state.blink = 0; nextBlink = 2.5 + Math.random() * 3; } }
+  gazeT -= dt;
+  if (gazeT < 0) { gaze = Math.random() < .6 ? [0, 0] : [(Math.random() - .5) * 4, (Math.random() - .5) * 2]; gazeT = 1.5 + Math.random() * 2; }
+  state.px += (gaze[0] - state.px) * .2; state.py += (gaze[1] - state.py) * .2;
+
+  if (busy) return;
+  busy = true;
+  const img = new Image();
+  img.onload = () => {
+    drawBg(ctx, state.t);
+    ctx.drawImage(img, 0, 0, W, H);
+    drawCaption(ctx, state.t);
+    busy = false;
+  };
+  img.onerror = () => { busy = false; };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildSvg());
+}
+
+/* ================== Репетиція і запис ================== */
+function needAudio() {
+  if (source === 'mic' || audioEl) return false;
+  msg.textContent = source === 'file' ? 'Спершу завантаж аудіофайл.' : 'Спершу згенеруй озвучку.';
+  return true;
+}
+async function rehearse() {
+  msg.textContent = '';
+  if (needAudio()) return;
+  if (source === 'mic') {
+    if (!(await startMic())) return;
+    parseScript(); idx = 0; showLine();
+    mode = 'live';
+    msg.textContent = 'Репетиція: читай рядок, Пробіл — наступний. Нічого не записується.';
+  } else {
+    ensureAudio();
+    if (playing()) { audioEl.pause(); mode = 'idle'; return; }
+    idx = 0; showLine();
+    audioEl.currentTime = 0; mode = 'live'; await audioEl.play();
+    msg.textContent = 'Прослуховування… Натисни ще раз, щоб зупинити.';
+  }
+}
+async function record() {
+  msg.textContent = '';
+  if (needAudio()) return;
+  if (source === 'mic' && !(await startMic())) return;
+  ensureAudio();
+  parseScript(); idx = 0;
+  if (audioEl) audioEl.pause();
+  mode = 'countdown';
+  setButtons(true);
+  for (const n of [3, 2, 1]) {
+    $('prompter').innerHTML = `<div class="count">${n}</div><div class="next" style="text-align:center">Перший рядок: ${esc(lines[0].text)}</div>`;
+    await new Promise(r => setTimeout(r, 900));
+  }
+  showLine();
+  const stream = cv.captureStream(30);
+  if (!(source === 'mic' && $('demo').checked)) recDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+  const type = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+    .find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8e6 });
+  chunks = [];
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => saveVideo(recorder.mimeType || type);
+  recorder.start(500);
+  recStart = performance.now();
+  mode = 'rec';
+  $('recBadge').classList.add('on');
+  if (source !== 'mic') { audioEl.currentTime = 0; await audioEl.play(); }
+}
+function stopRec() {
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  if (audioEl) audioEl.pause();
+  mode = 'idle';
+  $('recBadge').classList.remove('on');
+  setButtons(false);
+}
+function saveVideo(type) {
+  const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  const blob = new Blob(chunks, { type });
+  const url = URL.createObjectURL(blob);
+  const name = `avatar-tiktok-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`;
+  $('result').innerHTML = `<p>✅ Готово: <a href="${url}" download="${name}">завантажити ${name}</a> (${(blob.size / 1e6).toFixed(1)} МБ)</p>
+    ${ext === 'webm' ? '<p class="muted">Формат WebM: для телефона відкрий у CapCut і збережи як MP4.</p>' : ''}
+    <video src="${url}" controls playsinline></video>`;
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+}
+function setButtons(recording) {
+  $('record').disabled = recording; $('rehearse').disabled = recording; $('stop').disabled = !recording;
+}
+setInterval(() => {
+  if (mode !== 'rec') return;
+  const s = Math.floor((performance.now() - recStart) / 1000);
+  $('timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}, 250);
+
+/* ================== Обкладинки ================== */
+const COVERS = {
+  ep1: { title: 'Мене намалював *код*',        emo: 'wow',   color: '#ff5a4e' },
+  ep2: { title: 'Claude Code: *перший крок*',  emo: 'smile', color: '#ffd24d' },
+  ep3: { title: 'Мій сайт *без\u00A0дизайнера*', emo: 'wow', color: '#7cc4ff' },
+  ep4: { title: '3 помилки *новачка*',          emo: 'hmm',   color: '#ff8a5c' },
+  ep5: { title: "Пам'ять *для\u00A0AI*",        emo: 'wink',  color: '#c39bff' },
+};
+const COVER_VIEWBOX = '-10 -250 420 747';     // аватар менший і нижче, обличчя в центрі зони 3:4
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+function coverBadge(c, text, color) {
+  c.font = `800 46px ${FONT}`;
+  const w = c.measureText(text).width + 64, x = W / 2 - w / 2, y = 290;
+  c.fillStyle = color; c.beginPath(); c.roundRect(x, y, w, 82, 41); c.fill();
+  c.fillStyle = '#111'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, y + 43);
+}
+function coverTitle(c, text) {
+  // *слово* = жовте виділення
+  const tokens = [];
+  text.split('*').forEach((part, i) => part.split(/[ \t\n]+/).filter(Boolean).forEach(w => tokens.push({ w, hi: i % 2 === 1 })));
+  let size = 124, rows;
+  do {
+    c.font = `900 ${size}px ${FONT}`;
+    const sp = c.measureText(' ').width;
+    rows = []; let cur = [], wsum = 0;
+    tokens.forEach(t => {
+      const ww = c.measureText(t.w).width;
+      if (cur.length && wsum + sp + ww > 940) { rows.push({ items: cur, width: wsum }); cur = []; wsum = 0; }
+      wsum += (cur.length ? sp : 0) + ww; cur.push({ ...t, ww });
+    });
+    if (cur.length) rows.push({ items: cur, width: wsum });
+    rows.sp = sp;
+    if (rows.length <= 3) break;
+    size -= 8;
+  } while (size > 70);
+  const lh = size * 1.1, y0 = 420;
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.lineJoin = 'round';
+  rows.forEach((r, ri) => {
+    let x = W / 2 - r.width / 2;
+    r.items.forEach(it => {
+      c.lineWidth = size * .17; c.strokeStyle = 'rgba(0,0,0,.92)'; c.strokeText(it.w, x, y0 + ri * lh);
+      c.fillStyle = it.hi ? '#ffd24d' : '#fff'; c.fillText(it.w, x, y0 + ri * lh);
+      x += it.ww + rows.sp;
+    });
+  });
+}
+function renderCover(key) {
+  const cfg = COVERS[key], n = key.replace('ep', '');
+  const saved = { ...state };
+  Object.assign(state, { emo: cfg.emo, open: cfg.emo === 'wow' ? .3 : 0, blink: 0, px: 0, py: 0, t: 0 });
+  const svg = buildSvg(COVER_VIEWBOX);
+  Object.assign(state, saved);
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const out = mkCanvas(), c = out.getContext('2d');
+      drawBg(c, 3);
+      // затемнення під заголовком, щоб текст читався на будь-якому фоні
+      const g = c.createLinearGradient(0, 200, 0, 900);
+      g.addColorStop(0, 'rgba(8,10,14,.0)'); g.addColorStop(.25, 'rgba(8,10,14,.55)'); g.addColorStop(.7, 'rgba(8,10,14,.45)'); g.addColorStop(1, 'rgba(8,10,14,0)');
+      c.fillStyle = g; c.fillRect(0, 200, W, 700);
+      c.drawImage(img, 0, 0, W, H);
+      coverBadge(c, `#${n} · Claude Code для новачків`, cfg.color);
+      coverTitle(c, cfg.title);
+      res(out.toDataURL('image/png'));
+    };
+    img.onerror = rej;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+function saveDataUrl(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
+let coverUrls = {};
+async function refreshCovers() {
+  const box = $('covers');
+  box.innerHTML = '';
+  for (const key of Object.keys(COVERS)) {
+    const url = await renderCover(key);
+    coverUrls[key] = url;
+    const b = document.createElement('button');
+    b.title = `Зберегти обкладинку епізоду ${key.slice(2)}`;
+    b.innerHTML = `<img src="${url}" alt="Обкладинка епізоду ${key.slice(2)}: ${COVERS[key].title.replace(/\*/g, '')}">`;
+    b.onclick = () => saveDataUrl(url, `oblozhka-ep${key.slice(2)}.png`);
+    box.append(b);
+  }
+}
+$('coversAll').onclick = async () => {
+  for (const key of Object.keys(COVERS)) { saveDataUrl(coverUrls[key] || await renderCover(key), `oblozhka-ep${key.slice(2)}.png`); await new Promise(r => setTimeout(r, 300)); }
+};
+
+/* ================== Інтерфейс ================== */
+function setSource(v) {
+  source = v;
+  ['mic', 'file', 'eleven'].forEach(k => { $('src-' + k).hidden = k !== v; });
+  $('rehearse').textContent = v === 'mic' ? '🎙 Репетиція' : '▶ Прослухати';
+  $('navHint').textContent = v === 'mic' ? 'Пробіл / → — далі, ← — назад' : 'Рядки перемикаються самі під час звуку';
+  if (audioCtx) route();
+  if (audioEl) audioEl.pause();
+  mode = 'idle'; showLine();
+}
+document.querySelectorAll('input[name=src]').forEach(r => r.onchange = () => setSource(r.value));
+$('audioFile').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  msg.textContent = 'Аналізую аудіо…';
+  try { await loadAudio(f); msg.textContent = ''; }
+  catch (err) { msg.textContent = 'Не вдалося прочитати файл: ' + err.message; }
+};
+$('elGen').onclick = genEleven;
+$('elKey').value = store.get('elKey') || '';
+$('elRemember').checked = !!store.get('elKey');
+$('elVoice').value = store.get('elVoice') || '';
+$('elModel').value = store.get('elModel') || 'eleven_multilingual_v2';
+
+$('bgSel').value = settings.bg; $('capSel').value = settings.cap;
+$('bgSel').onchange = e => { settings.bg = e.target.value; store.set('bg', settings.bg); refreshCovers(); };
+$('capSel').onchange = e => { settings.cap = e.target.value; store.set('cap', settings.cap); };
+
+const preset = $('preset');
+Object.entries(SCRIPTS).forEach(([k, s]) => preset.add(new Option(s.name, k)));
+preset.add(new Option('✏️ Свій текст', 'custom'));
+preset.value = store.get('preset') || 'ep1';
+$('script').value = preset.value === 'custom' ? (store.get('custom') || '') : SCRIPTS[preset.value].text;
+preset.onchange = () => {
+  store.set('preset', preset.value);
+  $('script').value = preset.value === 'custom' ? (store.get('custom') || '[smile] Привіт!') : SCRIPTS[preset.value].text;
+  timeline = null; idx = 0; parseScript(); showLine();
+  if (audioEl) $('audioInfo').textContent = '⚠️ Сценарій змінено: завантаж або згенеруй аудіо для нього заново.';
+};
+$('script').oninput = () => {
+  if (preset.value !== 'custom') { preset.value = 'custom'; store.set('preset', 'custom'); }
+  store.set('custom', $('script').value);
+  parseScript(); showLine();
+};
+
+$('rehearse').onclick = rehearse;
+$('record').onclick = record;
+$('stop').onclick = stopRec;
+$('next').onclick = () => go(1);
+$('prev').onclick = () => go(-1);
+$('prompter').onclick = () => go(1);
+addEventListener('keydown', e => {
+  if (['TEXTAREA', 'INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+});
+
+parseScript(); showLine();
+requestAnimationFrame(frame);
+refreshCovers();
+</script>
+</body>
+</html>
