@@ -155,6 +155,23 @@
        border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;min-height:48px}
   .field textarea{min-height:96px;resize:vertical}
   .dialog-actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap;margin-top:1.4rem}
+  /* ---------- AI-концепція в брифі ---------- */
+  #concept{display:none;margin-top:1.2rem}
+  #concept.on{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+  #concept, #concept *{overflow-wrap:anywhere;min-width:0}
+  #concept h3{font-size:1.9rem;line-height:1.05}
+  #concept .ai-label{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+  #concept .chips{display:flex;flex-wrap:wrap;gap:.4rem}
+  #concept .chips span{font-size:.85rem;padding:.3rem .75rem;border-radius:999px;border:1px solid var(--line)}
+  #concept .sw{display:flex;gap:.6rem;flex-wrap:wrap}
+  #concept .sw span{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--muted)}
+  #concept .sw i{width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}
+  #concept ol{padding-left:1.2rem;display:grid;gap:.2rem}
+  #concept .wow{padding:.9rem 1rem;border-radius:16px;background:color-mix(in oklab,var(--accent) 12%,transparent)}
+  #concept .err{color:var(--fg)}
+  .skeleton{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--line),color-mix(in oklab,var(--accent) 18%,transparent),var(--line));background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion: reduce){.skeleton{animation:none}}
   .x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:1.2rem;cursor:pointer}
 
   /* ---------- Reveal ---------- */
@@ -280,8 +297,9 @@
     <label class="field">Коротко про ідею<textarea name="idea" placeholder="Наприклад: лендінг для студії йоги, спокійний і дорогий"></textarea></label>
     <div class="dialog-actions">
       <button class="btn ghost" value="cancel" formnovalidate>Скасувати</button>
-      <button class="btn" value="send">Надіслати</button>
+      <button class="btn" value="send">Надіслати й отримати AI-концепцію</button>
     </div>
+    <div id="concept" aria-live="polite"></div>
   </form>
 </dialog>
 
@@ -297,13 +315,42 @@
   const dlg = document.getElementById('brief');
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => dlg.showModal()));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // клік по фону
-  dlg.addEventListener('close', () => {
-    if (dlg.returnValue === 'send') {
-      // TODO: підключити реальну відправку (Formspree / Telegram-бот / Supabase)
-      alert('Дякую! Я відповім протягом 48 годин.');
-      document.getElementById('brief-form').reset();
+  // Бриф → AI-концепція від Claude (/api/concept). Текст від AI вставляється лише через textContent — без HTML.
+  // TODO: сам бриф поки нікуди не надсилається — підключити збереження заявок (Supabase / Telegram-бот)
+  const form = document.getElementById('brief-form');
+  const box = document.getElementById('concept');
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const HEX = /^#[0-9a-f]{6}$/i;
+  function renderConcept(c) {
+    box.replaceChildren(el('span', 'ai-label', 'Чернетка концепції від AI · Ірина доопрацює'), el('h3', null, c.headline));
+    const chips = el('div', 'chips'); (c.mood || []).forEach(m => chips.append(el('span', null, m))); box.append(chips);
+    const sw = el('div', 'sw');
+    (c.palette || []).filter(p => HEX.test(p.hex)).forEach(p => { const s = el('span'); const i = el('i'); i.style.background = p.hex; s.append(i, `${p.role} ${p.hex}`); sw.append(s); });
+    box.append(sw, el('p', null, 'Шрифти: ' + c.fonts));
+    const ol = el('ol'); (c.sections || []).forEach(x => ol.append(el('li', null, x))); box.append(ol);
+    box.append(el('p', 'wow', '✦ ' + c.wow), el('p', null, 'Перший крок: ' + c.next_step));
+  }
+  form.addEventListener('submit', async e => {
+    if (e.submitter?.value !== 'send') return;           // «Скасувати» і ✕ закривають як раніше
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const btn = e.submitter; btn.disabled = true; btn.textContent = 'Claude збирає концепцію…';
+    box.className = 'on'; box.replaceChildren(el('div', 'skeleton'), el('div', 'skeleton'), el('div', 'skeleton'));
+    box.setAttribute('aria-busy', 'true');
+    let okay = false;
+    try {
+      const r = await fetch('/api/concept', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.concept) { renderConcept(data.concept); okay = true; }
+      else box.replaceChildren(el('p', 'err', data.error || 'Не вдалося створити концепцію. Ірина відповість особисто протягом 48 годин.'));
+    } catch {
+      box.replaceChildren(el('p', 'err', 'Немає з\'єднання. Спробуйте ще раз або напишіть Ірині напряму.'));
+    } finally {
+      box.removeAttribute('aria-busy'); btn.disabled = false; btn.textContent = okay ? 'Ще один варіант' : 'Спробувати ще раз';
     }
   });
+  dlg.addEventListener('close', () => { if (dlg.returnValue !== 'send') { box.className = ''; box.replaceChildren(); } });
 
   // Відблиск за курсором на кнопках і картках
   document.querySelectorAll('.btn, .card').forEach(el => el.addEventListener('pointermove', e => {

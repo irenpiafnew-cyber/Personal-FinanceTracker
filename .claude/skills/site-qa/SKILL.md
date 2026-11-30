@@ -34,6 +34,7 @@ description: Перевіряє сайт перед показом чи публ
 projects/sites/<slug>/qa/
 ├── report.md                     ← звіт (автоматика + твій огляд)
 ├── report.json                   ← сирі дані
+├── report.prev.md                ← попередній звіт (повторний запуск не затирає твій огляд)
 ├── {mobile,desktop}-{light,dark}-top.png   ← перші екрани (у git)
 └── *-full.png                    ← вся сторінка (не в git, лише локально)
 ```

@@ -222,7 +222,10 @@ async function scrollThrough(page) {
   row('Неуспішні запити', report.failedRequests.length === 0, report.failedRequests.slice(0, 5).join('<br>') || 'немає');
   row('Шрифти завантажились', report.runs['desktop-light'].fonts.length > 0, report.runs['desktop-light'].fonts.join(', ') || 'жодного');
   L.push('', `**Автоматичних провалів: ${fails}.** ⚠️ — попередження, вирішує людина.`, '', '## Візуальний огляд (заповнює Claude після перегляду скріншотів)', '', '## Що виправити (за пріоритетом)', '');
-  fs.writeFileSync(path.join(outDir, 'report.md'), L.join('\n'));
+  // Попередній звіт (з ручним візуальним оглядом) не затираємо — зберігаємо поруч
+  const rp = path.join(outDir, 'report.md');
+  if (fs.existsSync(rp) && fs.readFileSync(rp, 'utf8').includes('## Що виправити')) fs.copyFileSync(rp, path.join(outDir, 'report.prev.md'));
+  fs.writeFileSync(rp, L.join('\n'));
   console.log(L.join('\n'));
   console.log(`\nФайли: ${outDir}/`);
 })();

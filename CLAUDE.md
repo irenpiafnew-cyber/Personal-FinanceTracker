@@ -39,7 +39,7 @@
 | `content-strategist` | контент-план, ідеї, позиціонування |
 
 ## Скіли
-`/brand-kit`, `/premium-website`, `/site-qa`, `/deploy-site`, `/short-video`, `/shorts-cover`, `/subtitles`, `/ai-video-clip`, `/avatar-prompt`, `/skill-writer`
+`/brand-kit`, `/premium-website`, `/site-qa`, `/deploy-site`, `/short-video`, `/shorts-cover`, `/subtitles`, `/ai-video-clip`, `/ai-feature`, `/avatar-prompt`, `/skill-writer`
 
 ## Правила студії
 - **Одне правило — одне місце.** Правила задачі живуть у скілі; агент читає скіл і додає лише свою експертизу, не переписує.
