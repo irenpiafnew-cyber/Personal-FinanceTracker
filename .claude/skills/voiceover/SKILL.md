@@ -42,6 +42,6 @@ projects/videos/voice/<дата>-<slug>/
 
 ## Зв'язки
 - **До:** `short-video` (сценарій, темп ≤ 3 слова/с), `avatar-prompt` (говорячий аватар отримує цю доріжку).
-- **Після:** `subtitles` (`--srt voice.srt`), монтаж з `ai-video-clip`, `shorts-cover`.
+- **Після:** `voice.mp3` → студія аватара (`projects/videos/avatar-studio/`, режим «Аудіофайл»: паузи між кадрами вже є, рядки перемкнуться самі); `subtitles` (`--srt voice.srt`); монтаж з `ai-video-clip`; `shorts-cover`.
 - **Без Runway-кредитів:** план і сухий прогін працюють; текст кадрів можна озвучити в ElevenLabs/CapCut вручну — склейку й `.srt` дасть той самий `--dry`-конвеєр на ваших файлах.
 - Спільні функції: розбір сценарію — `subtitles/scripts/subs.py`, запити Runway — `ai-video-clip/scripts/runway_clip.py`.
