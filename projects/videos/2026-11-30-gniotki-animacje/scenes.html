@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Gniotki — animacje</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=block" rel="stylesheet">
+<style>
+  :root { --ink:#3B1F4A; --cream:#FFF6EC; --pink:#FF4F8B; --gold:#F6B73C; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:var(--cream); }
+  body { font-family:'Baloo 2', Inter, 'Noto Color Emoji', sans-serif; color:var(--ink); }
+  #stage { position:absolute; inset:0; overflow:hidden;
+    background: radial-gradient(120% 70% at 50% 35%, #FFFDF9 0%, #FFF1E4 55%, #FFE1E6 100%); }
+  .snow { position:absolute; border-radius:50%; background:#fff; box-shadow:0 0 12px rgba(255,180,200,.6); }
+  .g { position:absolute; width:190px; height:190px; transform-origin:50% 100%; will-change:transform; }
+  .g img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 14px 16px rgba(120,60,90,.22)); }
+  .door { position:absolute; width:184px; height:184px; border-radius:26px; transform-origin:0 50%;
+    display:flex; align-items:center; justify-content:center; font-size:96px; font-weight:800; color:#FFE7A8;
+    box-shadow: inset 0 0 0 7px var(--gold), 0 10px 18px rgba(90,20,40,.25); backface-visibility:hidden; }
+  .door::after { content:''; position:absolute; right:22px; top:50%; width:16px; height:16px; border-radius:50%; background:var(--gold); }
+  .pill { position:absolute; left:50%; transform:translateX(-50%); width:max-content; max-width:900px; text-align:center;
+    background:#fff; border-radius:48px; padding:18px 46px 10px; font-weight:800; box-shadow:0 12px 30px rgba(120,40,80,.18); }
+  .hdr { top:170px; font-size:66px; line-height:1.1; }
+  .cta { top:1610px; font-size:60px; background:var(--pink); color:#fff; }
+  .big { position:absolute; left:50%; top:300px; transform:translateX(-50%); font-size:150px; font-weight:800; color:var(--pink);
+    text-shadow:0 8px 0 #fff, 0 16px 30px rgba(255,79,139,.35); }
+  .counter { position:absolute; right:150px; top:330px; font-size:72px; font-weight:800; color:var(--ink); }
+  .finger { position:absolute; font-size:230px; transform-origin:50% 100%; }
+  .boing { position:absolute; font-size:80px; font-weight:800; color:var(--pink); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const W=1080, H=1920, stage=document.getElementById('stage');
+const scene = +(new URLSearchParams(location.search).get('scene')||1);
+const img = i => `assets/g${String(i).padStart(2,'0')}.png`;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const easeOut=x=>1-Math.pow(1-clamp(x),3), easeIn=x=>Math.pow(clamp(x),2.2);
+const easeInOut=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+// затухаюча пружина: 0 → 1 з перельотом
+const spring=(x,k=9,d=5)=>x<=0?0:1-Math.exp(-d*x)*Math.cos(k*x);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; stage.appendChild(e); return e;};
+let rnd=7; const rand=()=>(rnd=(rnd*16807)%2147483647)/2147483647;
+
+// ---- сніжинки (спільні) ----
+const flakes=[...Array(46)].map(()=>{const s=6+rand()*14; const e=el('div','snow'); e.style.width=e.style.height=s+'px';
+  return {e,x:rand()*W,y:rand()*H,v:40+rand()*70,a:rand()*6,s};});
+function snow(t){ for(const f of flakes){ const y=(f.y+t*f.v)%(H+40)-20; const x=f.x+Math.sin(t*0.8+f.a)*24;
+  f.e.style.transform=`translate(${x}px,${y}px)`; f.e.style.opacity=.55+.45*Math.sin(f.a+t); } }
+
+// ---- сітка 4×6 ----
+const GX=118, GY=420, STEP=205, SIZE=190;
+const cell=i=>({x:GX+(i%4)*STEP, y:GY+Math.floor(i/4)*(STEP-12)});
+function squash(e,x,y,sx,sy,rot=0,sc=1){ e.style.transform=`translate(${x}px,${y}px) rotate(${rot}deg) scale(${sx*sc},${sy*sc})`; }
+const setPill=(e,txt,vis)=>{ if(e._t!==txt){e.innerHTML=txt;e._t=txt;} e.style.opacity=clamp(vis);
+  e.style.transform=`translateX(-50%) scale(${.85+.15*easeOut(vis)})`; };
+
+let render;
+
+if(scene===1){ // ---------- ДОЩ ҐНЮТОК ----------
+  const gs=[...Array(24)].map((_,i)=>{const e=el('div','g',`<img src="${img(i+1)}">`); return e;});
+  const hdr=el('div','pill hdr'), cta=el('div','pill cta');
+  render=t=>{ snow(t);
+    gs.forEach((e,i)=>{ const c=cell(i), t0=.7+i*.2, fall=.42, k=(t-t0)/fall;
+      let y, sx=1, sy=1, rot=0;
+      if(k<0){ y=-400; }
+      else if(k<1){ y=-400+(c.y+400)*easeIn(k); sy=1.12; sx=.92; }
+      else { y=c.y; const s=t-t0-fall; const imp=Math.exp(-6*s)*Math.cos(14*s); sy=1-.3*imp; sx=1+.22*imp; }
+      if(t>6){ rot=Math.sin((t-6)*9+i)*7*clamp((t-6)*2)*clamp((7.6-t)*2); }
+      const shrink = t>7.4 ? 1-.08*easeInOut((t-7.4)/.5) : 1;
+      squash(e,c.x,y,sx,sy,rot,shrink);
+    });
+    if(t<5.6) setPill(hdr,'Ile gniotków w 1 kalendarzu? 🤔',t*3);
+    else setPill(hdr,'Aż 24 gniotki! 😍',(t-5.6)*4);
+    setPill(cta,'🛒 Kalendarz w koszyku',(t-7.6)*3);
+  };
+}
+
+if(scene===2){ // ---------- ВІКОНЦЯ АДВЕНТУ ----------
+  const nums=[...Array(24)].map((_,i)=>i+1).sort(()=>rand()-.5);
+  const colors=['#D7263D','#1F8A4C','#B5179E','#E85D04'];
+  const items=nums.map((n,i)=>{ const g=el('div','g',`<img src="${img(i+1)}">`);
+    const d=el('div','door',n); d.style.background=`linear-gradient(145deg, ${colors[i%4]}, ${colors[(i+1)%4]})`;
+    d.style.perspective='600px'; return {g,d,n,i}; });
+  const hdr=el('div','pill hdr'), cta=el('div','pill cta');
+  const hero=items.find(o=>o.i===3); // ґнютка в шапці Санти
+  render=t=>{ snow(t);
+    const zoom=easeInOut((t-7)/.9);
+    items.forEach(o=>{ const c=cell(o.i), t0=1.1+(o.n-1)*.22, k=(t-t0)/.5;
+      const open=easeOut(k);
+      o.d.style.transform=`translate(${c.x+3}px,${c.y+3}px) perspective(700px) rotateY(${-100*open}deg)`;
+      o.d.style.opacity= k>.95 ? 0 : 1;
+      const pop = k<=0 ? .55 : .55+.45*spring(k*.9,10,4.5);
+      if(o===hero){ const tx=c.x+(445-c.x)*zoom, ty=c.y+(760-c.y)*zoom;
+        o.g.style.zIndex= zoom>0 ? 5 : 0; squash(o.g,tx,ty,1,1,Math.sin(t*5)*4*zoom,pop*(1+1.9*zoom)); }
+      else { squash(o.g,c.x,c.y,1,1,0,pop*(1-.15*zoom)); o.g.style.opacity=1-.8*zoom; }
+    });
+    if(t<6.6) setPill(hdr,'Otwieram 24 okienka naraz 🎁',t*3);
+    else if(t<7.2) setPill(hdr,'Codziennie nowy przyjaciel 💛',(t-6.6)*4);
+    else setPill(hdr,'Idealny na Mikołajki 🎅',(t-7.2)*4);
+    setPill(cta,'🛒 Kalendarz w koszyku',(t-7.9)*3);
+  };
+}
+
+if(scene===3){ // ---------- ASMR: ЩИПАЄМО ----------
+  const order=[4,6,10,9,22,23,13,1];
+  const big=el('div','g'); big.style.width=big.style.height='640px'; const bimg=document.createElement('img'); big.appendChild(bimg);
+  const finger=el('div','finger','👇'), boing=el('div','boing','squish!'), counter=el('div','counter');
+  const hdr=el('div','pill hdr'), cta=el('div','pill cta');
+  const CY=1.05, T0=.5, N=7, BASE_Y=1450;
+  render=t=>{ snow(t);
+    const ci=Math.max(0,Math.min(N-1,Math.floor((t-T0)/CY))), p=(t-T0-ci*CY)/CY, end=t>T0+N*CY;
+    const id= end ? 4 : order[ci]; if(bimg._id!==id){ bimg.src=img(id); bimg._id=id; }
+    let sx=1, sy=1, lift=320;   // lift — відстань пальця над верхом ґнютки
+    if(!end && t>T0){
+      if(p<.28){ lift=320*(1-easeIn(p/.28)); }                                        // палець опускається
+      else if(p<.45){ const a=easeOut((p-.28)/.17); lift=0; sy=1-.4*a; sx=1+.32*a; }  // тисне
+      else { const s=(p-.45)*CY; const imp=Math.exp(-5.5*s)*Math.cos(16*s); sy=1-.4*imp; sx=1+.32*imp;
+             lift=360*easeOut((p-.45)/.35); }                                          // відпускає, ґнютка пружинить
+    }
+    const pop= (!end && p<.12 && ci>0) ? .8+.2*easeOut(p/.12) : 1;
+    const endPop = end ? 1+.06*Math.sin((t-T0-N*CY)*8) : 1;
+    big.style.transform=`translate(${540-320}px,${BASE_Y-640}px) scale(${sx*pop*endPop},${sy*pop*endPop})`;
+    const topY = BASE_Y-640*sy*pop*.88;   // верх ґнютки (картинка має невеликий відступ зверху)
+    finger.style.transform=`translate(${540-115}px,${topY-245-lift}px)`;
+    finger.style.opacity= end||t<T0 ? 0 : 1;
+    const bo=(!end && p>.4 && p<.75) ? 1-Math.abs((p-.55)/.2) : 0;
+    boing.style.opacity=clamp(bo); boing.style.transform=`translate(${ci%2?640:130}px,${topY+40}px) rotate(${ci%2?10:-10}deg) scale(${.8+.4*clamp(bo)})`;
+    counter.textContent= end ? '' : `${ci+1}/24`;
+    if(!end) setPill(hdr,'Ściskam 24 gniotki 😮‍💨',t*3);
+    else setPill(hdr,'Który jest Twój? 👇',(t-T0-N*CY)*4);
+    setPill(cta,'🛒 Kalendarz w koszyku',(t-T0-N*CY-.3)*3);
+  };
+}
+window.render=render; render(0);
+</script>
+</body>
+</html>
