@@ -59,7 +59,7 @@ Negative: `blurry, extra fingers, distorted face, text, watermark`.
 - [ ] Не копіює реальну людину без її згоди; не дипфейк
 
 ## Зв'язки
-- **До:** бренд (скіл `brand-kit`, у розробці).
+- **До:** бренд — скіл `brand-kit` (`projects/brand/`).
 - **Після:** `short-video` — аватар як ведучий ролика.
 - **Без генератора в сесії:** віддай промпти для ручного запуску в Midjourney / Flux / Leonardo.
 

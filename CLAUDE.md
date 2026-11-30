@@ -19,6 +19,7 @@
 - `projects/sites/` — сайти (кожен у своїй папці)
 - `projects/videos/` — сценарії та розкадровки роликів
 - `projects/avatars/` — промпти й описи аватарів
+- `projects/brand/` — бренд студії: `brand.md`, `tokens.css`, бренд-борд
 - `.claude/agents/` — команда агентів
 - `.claude/skills/` — скіли (повторювані рецепти)
 - `docs/` — навчальні матеріали
@@ -38,11 +39,11 @@
 | `content-strategist` | контент-план, ідеї, позиціонування |
 
 ## Скіли
-`/premium-website`, `/short-video`, `/avatar-prompt`, `/skill-writer`
+`/brand-kit`, `/premium-website`, `/short-video`, `/avatar-prompt`, `/skill-writer`
 
 ## Правила студії
 - **Одне правило — одне місце.** Правила задачі живуть у скілі; агент читає скіл і додає лише свою експертизу, не переписує.
 - Кожен скіл має розділи «Чекліст якості» і «Зв'язки» (що до, що після, що робити без конектора).
 - Після змін у скілах: `bash .claude/skills/skill-writer/scripts/check-skills.sh`.
-- Бренд (коли з'явиться) — єдине джерело в `projects/brand/brand.md`.
+- Бренд — єдине джерело в `projects/brand/brand.md` і `projects/brand/tokens.css`.
 - План розвитку студії: `docs/STUDIO-SKILLS-PROMPT.md`.
