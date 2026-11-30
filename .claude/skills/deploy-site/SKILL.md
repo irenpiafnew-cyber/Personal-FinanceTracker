@@ -52,6 +52,6 @@ description: Публікує сайт студії з папки projects/sites
 
 ## Зв'язки
 - **До:** `premium-website` → `site-qa`.
-- **Після:** кейс у портфоліо (`case-study`, у розробці); аналітика — Vercel Web Analytics.
+- **Після:** кейс у портфоліо (`case-study`); аналітика — Vercel Web Analytics.
 - **Без доступу Vercel до GitHub-репо** (помилка про git): передай файли напряму — `create_deployment` з `files` (`utf-8` для тексту, `base64` для картинок). Лише для невеликих сайтів.
 - **Без Vercel-конектора:** Ірина запускає `npx vercel deploy projects/sites/<slug>` на своєму комп'ютері.

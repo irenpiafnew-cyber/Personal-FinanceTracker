@@ -9,3 +9,5 @@ projects/avatars/*/gen/
 projects/avatars/*/frames/
 # Кеш Python
 __pycache__/
+# Скріншоти ×3 для кейсів — важкі, відтворюються shoot.js
+projects/cases/*/shots/

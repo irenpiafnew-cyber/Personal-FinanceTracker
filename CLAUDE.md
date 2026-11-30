@@ -20,6 +20,7 @@
 - `projects/videos/` — сценарії та розкадровки роликів
 - `projects/avatars/` — промпти й описи аватарів
 - `projects/brand/` — бренд студії: `brand.md`, `tokens.css`, бренд-борд
+- `projects/cases/` — кейси для портфоліо: текст, og-картинка, карусель
 - `.claude/agents/` — команда агентів
 - `.claude/skills/` — скіли (повторювані рецепти)
 - `docs/` — навчальні матеріали
@@ -39,7 +40,7 @@
 | `content-strategist` | контент-план, ідеї, позиціонування |
 
 ## Скіли
-`/brand-kit`, `/premium-website`, `/site-qa`, `/deploy-site`, `/short-video`, `/shorts-cover`, `/subtitles`, `/ai-video-clip`, `/ai-feature`, `/avatar-prompt`, `/skill-writer`
+`/brand-kit`, `/premium-website`, `/site-qa`, `/deploy-site`, `/short-video`, `/shorts-cover`, `/subtitles`, `/ai-video-clip`, `/ai-feature`, `/case-study`, `/avatar-prompt`, `/skill-writer`
 
 ## Правила студії
 - **Одне правило — одне місце.** Правила задачі живуть у скілі; агент читає скіл і додає лише свою експертизу, не переписує.
