@@ -12,13 +12,11 @@ Style: Brand,Manrope ExtraBold,84,&H00FFFFFF,&H00FFFFFF,&H0028151A,&H64000000,0,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,0:00:00.00,0:00:02.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Це не я.
-Dialogue: 0,0:00:02.00,0:00:03.03,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Це мій {\c&H004E5AFF}AI-двійник{\c&H00FFFFFF} —
-Dialogue: 0,0:00:03.03,0:00:03.81,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}і він записав
-Dialogue: 0,0:00:03.81,0:00:05.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}цей ролик замість мене.
-Dialogue: 0,0:00:05.00,0:00:06.06,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}Справжня{\c&H00FFFFFF} я — ось.
-Dialogue: 0,0:00:06.06,0:00:07.07,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Окуляри ті самі,
-Dialogue: 0,0:00:07.07,0:00:08.31,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}а знімати себе більше
-Dialogue: 0,0:00:08.31,0:00:09.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}не треба.
+Dialogue: 0,0:00:02.00,0:00:03.50,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Це мій {\c&H004E5AFF}AI-двійник.{\c&H00FFFFFF}
+Dialogue: 0,0:00:03.50,0:00:05.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Ролик записав він.
+Dialogue: 0,0:00:05.00,0:00:06.42,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}Справжня{\c&H00FFFFFF} я — ось.
+Dialogue: 0,0:00:06.42,0:00:08.20,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Окуляри ті самі, зйомок
+Dialogue: 0,0:00:08.20,0:00:09.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}— нуль.
 Dialogue: 0,0:00:09.00,0:00:11.31,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Спочатку я зробила
 Dialogue: 0,0:00:11.31,0:00:14.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}портрет{\c&H00FFFFFF} з одного {\c&H00FF859D}фото…{\c&H00FFFFFF}
 Dialogue: 0,0:00:14.00,0:00:16.55,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}…потім {\c&H00FF859D}оживила{\c&H00FFFFFF} його
@@ -27,10 +25,9 @@ Dialogue: 0,0:00:19.00,0:00:20.46,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\
 Dialogue: 0,0:00:20.46,0:00:22.09,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}мені створювати {\c&H00FF859D}сайти,{\c&H00FFFFFF}
 Dialogue: 0,0:00:22.09,0:00:23.49,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}ролики{\c&H00FFFFFF} й {\c&H00FF859D}аватари{\c&H00FFFFFF} —
 Dialogue: 0,0:00:23.49,0:00:25.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}ось мій перший {\c&H00FF859D}сайт.{\c&H00FFFFFF}
-Dialogue: 0,0:00:25.00,0:00:25.74,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}А ви б {\c&H00FF859D}довірили{\c&H00FFFFFF}
-Dialogue: 0,0:00:25.74,0:00:26.30,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}свій{\c&H00FFFFFF} {\c&H00FF859D}канал{\c&H00FFFFFF}
-Dialogue: 0,0:00:26.30,0:00:26.94,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}AI-двійнику?
-Dialogue: 0,0:00:26.94,0:00:27.89,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Пишіть у коментарях —
-Dialogue: 0,0:00:27.89,0:00:28.63,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}і підписуйтесь,
-Dialogue: 0,0:00:28.63,0:00:29.47,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}покажу, як зробити
-Dialogue: 0,0:00:29.47,0:00:30.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}такого ж.
+Dialogue: 0,0:00:25.00,0:00:25.92,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}Довірили{\c&H00FFFFFF} б {\c&H00FF859D}канал{\c&H00FFFFFF}
+Dialogue: 0,0:00:25.92,0:00:26.67,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}AI-двійнику?
+Dialogue: 0,0:00:26.67,0:00:27.42,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Підписуйтесь
+Dialogue: 0,0:00:27.42,0:00:28.38,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}і пишіть «плюс» —
+Dialogue: 0,0:00:28.38,0:00:29.38,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}покажу, як зробити
+Dialogue: 0,0:00:29.38,0:00:30.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}такого ж.

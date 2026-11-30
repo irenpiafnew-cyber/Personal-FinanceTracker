@@ -28,6 +28,11 @@ def fix_text(s):
 def strip_emoji(s):
     return re.sub(r"[^\w\s’'-]", " ", s, flags=re.UNICODE)
 
+def word_count(text):
+    """Слова для темпу мовлення: тире, «…» та інша пунктуація окремими словами не рахуються."""
+    return sum(1 for t in text.split() if re.search(r"\w", t))
+
+
 def parse_time(cell):
     m = re.match(r"\s*(\d+(?:[.,]\d+)?)\s*[–—-]\s*(\d+(?:[.,]\d+)?)", cell)
     return (float(m.group(1).replace(",", ".")), float(m.group(2).replace(",", "."))) if m else None
@@ -71,15 +76,21 @@ def chunk(text):
         if re.search(r"[.!?…:]$", w) or (re.search(r"[,—–]$", w) and len(cur) >= 2):
             out.append(cur); cur = []
     if cur: out.append(cur)
-    # не лишати «висячих» коротких шматків (1 слово ≤ 6 літер) — приклеїти до сусіда
+    # не лишати «висячих» шматків з одного короткого слова (тире й лапки — не слова)
+    real = lambda c: [t for t in c if re.search(r"\w", t)]
+    fits = lambda c: len(" ".join(c)) <= MAX_CHARS + 4
     i = 0
     while i < len(out):
         c = out[i]
-        if len(out) > 1 and len(c) == 1 and len(c[0]) <= 6:
-            prev_ok = i > 0 and len(" ".join(out[i - 1] + c)) <= MAX_CHARS + 4
-            if prev_ok: out[i - 1] += out.pop(i); continue
-            if i + 1 < len(out) and len(" ".join(c + out[i + 1])) <= MAX_CHARS + 4:
+        if len(out) > 1 and len(real(c)) == 1 and len(real(c)[0].strip("«»\"'.,!?…")) <= 6:
+            if i > 0 and fits(out[i - 1] + c): out[i - 1] += out.pop(i); continue          # приклеїти до попереднього
+            if i + 1 < len(out) and fits(c + out[i + 1]):                                  # або до наступного
                 out[i + 1] = c + out[i + 1]; out.pop(i); continue
+            if i > 0 and len(real(out[i - 1])) >= 2:                                       # або забрати слово(а) в попереднього
+                prev, moved = out[i - 1][:], []
+                moved.insert(0, prev.pop())
+                while len(prev) > 1 and prev[-1].lower() in WEAK: moved.insert(0, prev.pop())  # «і» не лишається в кінці
+                if prev and fits(moved + c): out[i - 1], out[i] = prev, moved + c
         i += 1
     return [" ".join(c) for c in out]
 
@@ -167,7 +178,7 @@ def main():
     W, H = 1080, 1920
     problems = []
     for st, en, voice, _ in rows:  # темп мовлення: комфортно 2.5–3 слова/с
-        wps = len(voice.split()) / max(en - st, 0.1)
+        wps = word_count(voice) / max(en - st, 0.1)
         if wps > 3.3: problems.append(f"кадр {st:g}–{en:g} с: {wps:.1f} слова/с — задовгий текст, скороти або подовж кадр")
     if a.video:
         W, H, dur = probe(a.video)
@@ -214,6 +225,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     open(ass_path, "w", encoding="utf-8").write(ass)
     print(f"✅ {len(cues)} субтитрів → {out}/{base}.srt, {base}.ass")
     if a.wow and not wow_state["used"]: problems.append(f"вау-слово «{a.wow}» не знайдено в тексті")
+    # Символи, яких немає в шрифті бренду, стануть квадратиками у відео (так колись з «ʼ»)
+    font = os.path.join(a.fonts, "Manrope_800ExtraBold.ttf")
+    try:
+        from fontTools.ttLib import TTFont
+        cmap = TTFont(font).getBestCmap()
+        miss = sorted({ch for c in cues for ch in c["text"] if not ch.isspace() and ord(ch) not in cmap})
+        if miss: problems.append("символів немає в шрифті (будуть квадратики): " + " ".join(miss))
+    except ImportError:
+        print("ℹ️  перевірку гліфів пропущено: pip install fonttools")
+    except OSError:
+        print(f"ℹ️  шрифт {font} не знайдено — перевірку гліфів пропущено")
 
     if a.video:
         dst = os.path.join(out, base + "-subs.mp4")

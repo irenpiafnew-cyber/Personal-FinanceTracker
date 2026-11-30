@@ -16,7 +16,7 @@ import json, math, os, subprocess, sys, time, urllib.request
 HERE = os.path.dirname(__file__)
 sys.path.insert(0, os.path.join(HERE, "../../subtitles/scripts"))      # розбір сценарію — одне місце
 sys.path.insert(0, os.path.join(HERE, "../../ai-video-clip/scripts"))  # запити до Runway — одне місце
-from subs import rows_from_script, fmt_srt  # noqa: E402
+from subs import rows_from_script, fmt_srt, word_count  # noqa: E402
 from runway_clip import req, USD_PER_CREDIT  # noqa: E402
 
 MODEL, LANG = "eleven_v4", "uk"
@@ -39,7 +39,7 @@ def plan_rows(rows):
     plan = []
     for i, (st, en, voice, _) in enumerate(rows, 1):
         if not voice: continue
-        words, slot = len(voice.split()), en - st
+        words, slot = word_count(voice), en - st
         need = words / WPS_AT_1X / slot            # яку швидкість треба, щоб вкластися
         speed = round(min(max(need, 0.9), SPEED_MAX), 2)
         cost = max(1, math.ceil(len(voice) * CREDITS_PER_1000 / 1000))
@@ -66,7 +66,7 @@ def tts(text, voice, speed, prev_text, next_text, seed, dst):
 
 def fake_tts(text, speed, dst):
     """Тон замість голосу тієї ж орієнтовної тривалості — перевірка склейки без витрат."""
-    d = len(text.split()) / WPS_AT_1X / speed
+    d = word_count(text) / WPS_AT_1X / speed
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"sine=frequency=330:duration={d:.2f}",
                     "-af", "volume=0.3", "-ar", "44100", "-ac", "1", dst], check=True)
 
