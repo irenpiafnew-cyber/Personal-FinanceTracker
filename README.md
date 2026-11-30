@@ -12,6 +12,7 @@
 | Перевірка сайту | `/site-qa iryna-portfolio` — скріншоти + звіт |
 | Опублікувати сайт | `/deploy-site iryna-portfolio` — живе посилання на Vercel |
 | Обкладинка ролика | `/shorts-cover` — PNG 9:16 і 16:9 у стилі бренду |
+| Субтитри | `/subtitles` — .srt + вшиті у відео в стилі бренду |
 | Новий скіл | `/skill-writer` |
 | План контенту | «попроси content-strategist зробити план на тиждень» |
 
