@@ -7,24 +7,29 @@
 <meta name="description" content="Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.">
 <meta property="og:title" content="Ірина — сайти, ролики, аватари">
 <meta property="og:description" content="Преміальні сайти, короткі відео та AI-аватари, які запам'ятовують.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://iryna-portfolio-pink.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%237c5cff'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='serif' font-style='italic'>І</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f6f3fb; --fg:#1a1528; --muted:#6c6580; --accent:#7c5cff; --accent-2:#ff8fb1;
+    --bg:#f6f3fb; --fg:#1a1528; --muted:#6c6580; --accent:#7c5cff; --accent-strong:#6a48f5; --accent-2:#e5483c;
     --card:color-mix(in oklab, var(--bg) 55%, transparent);
     --line:color-mix(in oklab, var(--fg) 12%, transparent);
     --ease:cubic-bezier(.16,1,.3,1);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0f0c18; --fg:#f1edfb; --muted:#a39cba; --accent:#9d85ff; }
+    :root{ --bg:#0f0c18; --fg:#f1edfb; --muted:#a39cba; --accent:#9d85ff; --accent-strong:#9d85ff; --accent-2:#ff7a6e; }
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%;overflow-x:clip}
   body{background:var(--bg);color:var(--fg);font:400 1.05rem/1.65 Manrope,system-ui,sans-serif;overflow-x:clip}
-  ::selection{background:var(--accent);color:#fff}
+  ::selection{background:var(--accent-strong);color:#fff}
   a{color:inherit}
   h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:.95;letter-spacing:-.02em}
   em{font-style:italic;font-weight:500;color:var(--accent)}
@@ -45,7 +50,7 @@
   .nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:clamp(.8rem,2.5vw,2rem);
        padding:.55rem .6rem .55rem 1.2rem;border-radius:999px;white-space:nowrap;font-size:.95rem;font-weight:500}
   .nav a{text-decoration:none}
-  .nav .logo{font-family:"Playfair Display",serif;font-style:italic;font-size:1.25rem}
+  .nav .logo{font-family:"Playfair Display",serif;font-style:italic;font-size:1.25rem;padding-block:6px}
   .nav .links{display:flex;gap:clamp(.8rem,2vw,1.6rem)}
   .nav .links a{opacity:.75;transition:opacity .3s}
   .nav .links a:hover{opacity:1}
@@ -55,7 +60,7 @@
   .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:.6rem;min-height:48px;padding:.85rem 1.6rem;border-radius:999px;
        border:0;cursor:pointer;font:700 1rem Manrope,sans-serif;text-decoration:none;background:var(--fg);color:var(--bg);
        transition:transform .5s var(--ease)}
-  .btn.small{min-height:40px;padding:.55rem 1.1rem;font-size:.9rem}
+  .btn.small{min-height:44px;padding:.55rem 1.1rem;font-size:.9rem}
   .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
   .btn::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
        background:radial-gradient(120px circle at var(--x,50%) var(--y,50%),rgb(255 255 255 / .35),transparent 60%)}
@@ -63,12 +68,12 @@
   .btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
   /* ---------- Hero ---------- */
-  .hero{position:relative;min-height:100svh;display:grid;align-content:center;gap:2rem;padding-block:120px 60px;isolation:isolate;overflow:clip}
+  .hero{position:relative;min-height:100svh;display:grid;align-content:center;gap:clamp(1.2rem,2.6svh,2rem);padding-block:clamp(88px,13svh,120px) 48px;isolation:isolate;overflow:clip}
   .blob{position:absolute;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.75;will-change:transform}
   .blob.a{width:42vmax;height:42vmax;background:var(--accent);top:-12vmax;right:-10vmax}
   .blob.b{width:30vmax;height:30vmax;background:var(--accent-2);bottom:-8vmax;left:-8vmax;opacity:.55}
   .blob.c{width:18vmax;height:18vmax;background:#7fd8ff;top:40%;left:45%;opacity:.35}
-  .hero h1{font-size:clamp(2.5rem,10.4vw,10.5rem)}
+  .hero h1{font-size:clamp(2.5rem,min(10.4vw,12.5svh),10.5rem)}
   .hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em}
   .hero h1 .line > span{display:inline-block}
   .hero p.lead{max-width:34ch;font-size:clamp(1.1rem,2vw,1.4rem);color:var(--muted)}
@@ -97,7 +102,7 @@
   .card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
         background:radial-gradient(400px circle at var(--x,50%) var(--y,50%),color-mix(in oklab,var(--accent) 22%,transparent),transparent 60%)}
   .card:hover::before{opacity:1}
-  .card .num{font-family:"Playfair Display",serif;font-style:italic;color:var(--accent);font-size:1.1rem}
+  .card .num{font-family:"Playfair Display",serif;font-style:italic;color:var(--accent-strong);font-size:1.1rem}
   .card h3{font-size:clamp(2rem,3.2vw,2.6rem)}
   .card p{color:var(--muted)}
   .card ul{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin-top:auto}
@@ -142,6 +147,7 @@
 
   footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding-block:2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
   footer nav{display:flex;gap:1.2rem}
+  footer nav a{display:inline-block;padding-block:12px;min-width:44px;text-align:center}
 
   /* ---------- Модалка ---------- */
   dialog{margin:auto;width:min(92vw,480px);border-radius:28px;padding:2rem;color:var(--fg)}
@@ -391,7 +397,8 @@
   gsap.to('.hero .blob', { yPercent: 30, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
   // Reveal
-  gsap.utils.toArray('.reveal').forEach(el => gsap.to(el, {
+  gsap.to('.hero .reveal', { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: .12, delay: .35 }); // перший екран — одразу
+  gsap.utils.toArray('.reveal:not(.hero .reveal)').forEach(el => gsap.to(el, {
     opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' }
   }));
 

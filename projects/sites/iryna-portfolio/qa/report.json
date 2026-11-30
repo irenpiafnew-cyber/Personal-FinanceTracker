@@ -8,55 +8,7 @@
         "viewport": 390,
         "offenders": []
       },
-      "tapTargets": [
-        "nav.nav > a.logo «Ірина» 52×33",
-        "nav.nav > button.btn.small «Обговорити» 121×40",
-        "nav > a «Instagram» 67×24",
-        "nav > a «TikTok» 42×24",
-        "nav > a «YouTube» 57×24"
-      ],
-      "contrast": {
-        "checked": 76,
-        "skipped": 0,
-        "fails": [
-          "article.card > span.num «01» 3.62:1 (треба 4.5, 18px)"
-        ]
-      },
-      "hidden": [],
-      "meta": {
-        "lang": "uk",
-        "title": "Ірина — сайти, ролики, аватари",
-        "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
-        "viewport": "width=device-width,initial-scale=1",
-        "og:title": "Ірина — сайти, ролики, аватари",
-        "og:image": null,
-        "favicon": true,
-        "h1": 1
-      },
-      "images": {
-        "total": 0,
-        "noAlt": []
-      },
-      "fonts": [
-        "Manrope",
-        "Playfair Display"
-      ],
-      "pageHeight": 5267,
-      "loadMs": 1476
-    },
-    "mobile-dark": {
-      "overflow": {
-        "scrollWidth": 390,
-        "viewport": 390,
-        "offenders": []
-      },
-      "tapTargets": [
-        "nav.nav > a.logo «Ірина» 52×33",
-        "nav.nav > button.btn.small «Обговорити» 121×40",
-        "nav > a «Instagram» 67×24",
-        "nav > a «TikTok» 42×24",
-        "nav > a «YouTube» 57×24"
-      ],
+      "tapTargets": [],
       "contrast": {
         "checked": 76,
         "skipped": 0,
@@ -69,7 +21,7 @@
         "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
         "viewport": "width=device-width,initial-scale=1",
         "og:title": "Ірина — сайти, ролики, аватари",
-        "og:image": null,
+        "og:image": "https://iryna-portfolio-pink.vercel.app/og.png",
         "favicon": true,
         "h1": 1
       },
@@ -81,8 +33,56 @@
         "Manrope",
         "Playfair Display"
       ],
-      "pageHeight": 5267,
-      "loadMs": 1113
+      "pageHeight": 5291,
+      "loadMs": 1124,
+      "cta": {
+        "found": true,
+        "text": "Розпочати проєкт →",
+        "bottom": 602,
+        "vh": 844,
+        "visible": true
+      }
+    },
+    "mobile-dark": {
+      "overflow": {
+        "scrollWidth": 390,
+        "viewport": 390,
+        "offenders": []
+      },
+      "tapTargets": [],
+      "contrast": {
+        "checked": 76,
+        "skipped": 0,
+        "fails": []
+      },
+      "hidden": [],
+      "meta": {
+        "lang": "uk",
+        "title": "Ірина — сайти, ролики, аватари",
+        "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
+        "viewport": "width=device-width,initial-scale=1",
+        "og:title": "Ірина — сайти, ролики, аватари",
+        "og:image": "https://iryna-portfolio-pink.vercel.app/og.png",
+        "favicon": true,
+        "h1": 1
+      },
+      "images": {
+        "total": 0,
+        "noAlt": []
+      },
+      "fonts": [
+        "Manrope",
+        "Playfair Display"
+      ],
+      "pageHeight": 5291,
+      "loadMs": 1181,
+      "cta": {
+        "found": true,
+        "text": "Розпочати проєкт →",
+        "bottom": 602,
+        "vh": 844,
+        "visible": true
+      }
     },
     "desktop-light": {
       "overflow": {
@@ -94,9 +94,7 @@
       "contrast": {
         "checked": 79,
         "skipped": 0,
-        "fails": [
-          "article.card > span.num «01» 3.62:1 (треба 4.5, 18px)"
-        ]
+        "fails": []
       },
       "hidden": [],
       "meta": {
@@ -105,7 +103,7 @@
         "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
         "viewport": "width=device-width,initial-scale=1",
         "og:title": "Ірина — сайти, ролики, аватари",
-        "og:image": null,
+        "og:image": "https://iryna-portfolio-pink.vercel.app/og.png",
         "favicon": true,
         "h1": 1
       },
@@ -117,8 +115,15 @@
         "Manrope",
         "Playfair Display"
       ],
-      "pageHeight": 4972,
-      "loadMs": 1103
+      "pageHeight": 4956,
+      "loadMs": 1141,
+      "cta": {
+        "found": true,
+        "text": "Розпочати проєкт →",
+        "bottom": 793,
+        "vh": 900,
+        "visible": true
+      }
     },
     "desktop-dark": {
       "overflow": {
@@ -139,7 +144,7 @@
         "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
         "viewport": "width=device-width,initial-scale=1",
         "og:title": "Ірина — сайти, ролики, аватари",
-        "og:image": null,
+        "og:image": "https://iryna-portfolio-pink.vercel.app/og.png",
         "favicon": true,
         "h1": 1
       },
@@ -151,8 +156,15 @@
         "Manrope",
         "Playfair Display"
       ],
-      "pageHeight": 4972,
-      "loadMs": 1133
+      "pageHeight": 4956,
+      "loadMs": 1039,
+      "cta": {
+        "found": true,
+        "text": "Розпочати проєкт →",
+        "bottom": 793,
+        "vh": 900,
+        "visible": true
+      }
     }
   },
   "console": [],

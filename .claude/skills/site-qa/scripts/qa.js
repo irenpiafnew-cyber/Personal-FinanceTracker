@@ -175,10 +175,19 @@ async function scrollThrough(page) {
     await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(e => report.console.push(`[${run.name}] goto: ${e.message}`));
     const loadMs = Date.now() - t0;
     await page.waitForTimeout(1200);
+    await page.waitForTimeout(1000); // анімації першого екрана мають завершитись
     await page.screenshot({ path: path.join(outDir, `${run.name}-top.png`) });
+    // Головна дія (перша кнопка поза навігацією) — видима на першому екрані, без скролу
+    const cta = await page.evaluate(() => {
+      const el = [...document.querySelectorAll('main .btn, main button, main a[class*=btn], header .btn')].find(e => !e.closest('nav, dialog'));
+      if (!el) return { found: false };
+      const r = el.getBoundingClientRect(); let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+      return { found: true, text: el.textContent.trim().slice(0, 30), bottom: Math.round(r.bottom), vh: innerHeight, visible: op > 0.5 };
+    });
     await scrollThrough(page);
     const r = await page.evaluate(pageChecks, { mobile: !!run.mobile });
     r.loadMs = loadMs;
+    r.cta = cta;
     const h = Math.min(r.pageHeight, MAX_SHOT_HEIGHT);
     await page.screenshot({ path: path.join(outDir, `${run.name}-full.png`), fullPage: true, clip: { x: 0, y: 0, width: run.width, height: h } });
     report.runs[run.name] = r;
@@ -207,6 +216,9 @@ async function scrollThrough(page) {
   for (const [name, r] of Object.entries(report.runs)) {
     row(`Горизонтальний скрол · ${name}`, r.overflow.scrollWidth <= r.overflow.viewport + 1, r.overflow.offenders.join('<br>') || `${r.overflow.scrollWidth}px`);
     row(`Контраст тексту · ${name}`, r.contrast.fails.length === 0, r.contrast.fails.slice(0, 6).join('<br>') || `${r.contrast.checked} елементів ок` + (r.contrast.skipped ? `, ${r.contrast.skipped} на градієнті/фото — перевір очима` : ''));
+    const c = r.cta;
+    row(`Головна дія на першому екрані · ${name}`, c.found && c.visible && c.bottom <= c.vh, !c.found ? 'кнопку не знайдено' :
+      `«${c.text}»: низ ${c.bottom}px з ${c.vh}px${c.visible ? '' : ', НЕВИДИМА (анімація чекає скролу?)'}`);
     if (name.startsWith('mobile')) row(`Зони натиску ≥ 44px · ${name}`, r.tapTargets.length === 0, r.tapTargets.slice(0, 6).join('<br>') || 'ок', true);
   }
   row('Reduced motion: контент видно без анімацій', report.reducedMotion.length === 0, report.reducedMotion.slice(0, 6).join('<br>') || 'ок');
@@ -224,7 +236,8 @@ async function scrollThrough(page) {
   L.push('', `**Автоматичних провалів: ${fails}.** ⚠️ — попередження, вирішує людина.`, '', '## Візуальний огляд (заповнює Claude після перегляду скріншотів)', '', '## Що виправити (за пріоритетом)', '');
   // Попередній звіт (з ручним візуальним оглядом) не затираємо — зберігаємо поруч
   const rp = path.join(outDir, 'report.md');
-  if (fs.existsSync(rp) && fs.readFileSync(rp, 'utf8').includes('## Що виправити')) fs.copyFileSync(rp, path.join(outDir, 'report.prev.md'));
+  if (fs.existsSync(rp) && /\n\| (🔴|🟡|⚪)/u.test(fs.readFileSync(rp, 'utf8'))) fs.copyFileSync  // лише заповнений огляд, не чернетку
+   (rp, path.join(outDir, 'report.prev.md'));
   fs.writeFileSync(rp, L.join('\n'));
   console.log(L.join('\n'));
   console.log(`\nФайли: ${outDir}/`);
