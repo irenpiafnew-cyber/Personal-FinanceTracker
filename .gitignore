@@ -15,3 +15,4 @@ projects/cases/*/shots/
 projects/videos/voice/**/*.mp3
 projects/videos/voice/**/*.wav
 projects/videos/voice/**/*.dry.*
+projects/videos/animatic/*/work/
