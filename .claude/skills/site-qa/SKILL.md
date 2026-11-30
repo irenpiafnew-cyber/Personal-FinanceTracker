@@ -49,6 +49,6 @@ projects/sites/<slug>/qa/
 
 ## Зв'язки
 - **До:** `premium-website` (створює сайт), `brand-kit` (еталон кольорів).
-- **Після:** виправлення → повторний `site-qa` → `deploy-site` (у розробці).
+- **Після:** виправлення → повторний `site-qa` → `deploy-site`.
 - **Без браузера:** пройди чекліст `premium-website` вручну і попроси Ірину відкрити сайт на телефоні.
 - **Lighthouse** (швидкість, SEO) — опційно, лише для живого URL: `npx lighthouse <url> --chrome-flags="--headless --no-sandbox" --chrome-path=/opt/pw-browsers/chromium`.
