@@ -101,6 +101,11 @@
   .result video { width: 100%; max-width: 220px; border-radius: 14px; margin-top: 10px; display: block; }
   .msg { margin-top: 10px; font-size: .9rem; color: var(--yellow); min-height: 1.2em; }
 
+  .covers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 520px) { .covers { grid-template-columns: repeat(3, 1fr); } }
+  .covers button { padding: 0; border-radius: 12px; overflow: hidden; background: #0f1912; aspect-ratio: 9 / 16; }
+  .covers img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -196,6 +201,13 @@
         </div>
         <p class="msg" id="msg" role="status"></p>
         <div class="result" id="result"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Обкладинки</h2>
+        <p class="muted">Фон береться з налаштування «Фон». Заголовок і обличчя стоять у центрі кадру, бо в профілі TikTok обкладинки обрізаються до 3:4. Натисни на обкладинку, щоб зберегти PNG.</p>
+        <div class="covers" id="covers"></div>
+        <div class="row"><button id="coversAll">⬇ Усі 5 обкладинок (PNG)</button></div>
       </section>
 
       <section class="panel">
@@ -371,7 +383,7 @@ const EXTRAS = {
 };
 
 /* ================== Збірка кадру аватара ================== */
-function buildSvg() {
+function buildSvg(vb = VIEWBOX) {
   const { emo, open, blink, t } = state;
   const [eL, eR] = EYES[emo], [bL, bR] = BROWS[emo];
   const blush = emo === 'smile' || emo === 'laugh' ? .6 : emo === 'wink' ? .45 : .35;
@@ -380,7 +392,7 @@ function buildSvg() {
   const tilt = Math.sin(t * .7) * 1.2 + (emo === 'hmm' ? -3 : 0) + (emo === 'wink' ? 2 : 0);
   const float = Math.sin(t * 2.2) * 5;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${VIEWBOX}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${vb}">
   <defs>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
     <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a88a66"/><stop offset=".45" stop-color="#c9ab82"/><stop offset="1" stop-color="#e6d2ae"/></linearGradient>
@@ -873,6 +885,96 @@ setInterval(() => {
   $('timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }, 250);
 
+/* ================== Обкладинки ================== */
+const COVERS = {
+  ep1: { title: 'Мене намалював *код*',        emo: 'wow',   color: '#ff5a4e' },
+  ep2: { title: 'Claude Code: *перший крок*',  emo: 'smile', color: '#ffd24d' },
+  ep3: { title: 'Мій сайт *без\u00A0дизайнера*', emo: 'wow', color: '#7cc4ff' },
+  ep4: { title: '3 помилки *новачка*',          emo: 'hmm',   color: '#ff8a5c' },
+  ep5: { title: "Пам'ять *для\u00A0AI*",        emo: 'wink',  color: '#c39bff' },
+};
+const COVER_VIEWBOX = '-10 -250 420 747';     // аватар менший і нижче, обличчя в центрі зони 3:4
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+function coverBadge(c, text, color) {
+  c.font = `800 46px ${FONT}`;
+  const w = c.measureText(text).width + 64, x = W / 2 - w / 2, y = 290;
+  c.fillStyle = color; c.beginPath(); c.roundRect(x, y, w, 82, 41); c.fill();
+  c.fillStyle = '#111'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, y + 43);
+}
+function coverTitle(c, text) {
+  // *слово* = жовте виділення
+  const tokens = [];
+  text.split('*').forEach((part, i) => part.split(/[ \t\n]+/).filter(Boolean).forEach(w => tokens.push({ w, hi: i % 2 === 1 })));
+  let size = 124, rows;
+  do {
+    c.font = `900 ${size}px ${FONT}`;
+    const sp = c.measureText(' ').width;
+    rows = []; let cur = [], wsum = 0;
+    tokens.forEach(t => {
+      const ww = c.measureText(t.w).width;
+      if (cur.length && wsum + sp + ww > 940) { rows.push({ items: cur, width: wsum }); cur = []; wsum = 0; }
+      wsum += (cur.length ? sp : 0) + ww; cur.push({ ...t, ww });
+    });
+    if (cur.length) rows.push({ items: cur, width: wsum });
+    rows.sp = sp;
+    if (rows.length <= 3) break;
+    size -= 8;
+  } while (size > 70);
+  const lh = size * 1.1, y0 = 420;
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.lineJoin = 'round';
+  rows.forEach((r, ri) => {
+    let x = W / 2 - r.width / 2;
+    r.items.forEach(it => {
+      c.lineWidth = size * .17; c.strokeStyle = 'rgba(0,0,0,.92)'; c.strokeText(it.w, x, y0 + ri * lh);
+      c.fillStyle = it.hi ? '#ffd24d' : '#fff'; c.fillText(it.w, x, y0 + ri * lh);
+      x += it.ww + rows.sp;
+    });
+  });
+}
+function renderCover(key) {
+  const cfg = COVERS[key], n = key.replace('ep', '');
+  const saved = { ...state };
+  Object.assign(state, { emo: cfg.emo, open: cfg.emo === 'wow' ? .3 : 0, blink: 0, px: 0, py: 0, t: 0 });
+  const svg = buildSvg(COVER_VIEWBOX);
+  Object.assign(state, saved);
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const out = mkCanvas(), c = out.getContext('2d');
+      drawBg(c, 3);
+      // затемнення під заголовком, щоб текст читався на будь-якому фоні
+      const g = c.createLinearGradient(0, 200, 0, 900);
+      g.addColorStop(0, 'rgba(8,10,14,.0)'); g.addColorStop(.25, 'rgba(8,10,14,.55)'); g.addColorStop(.7, 'rgba(8,10,14,.45)'); g.addColorStop(1, 'rgba(8,10,14,0)');
+      c.fillStyle = g; c.fillRect(0, 200, W, 700);
+      c.drawImage(img, 0, 0, W, H);
+      coverBadge(c, `#${n} · Claude Code для новачків`, cfg.color);
+      coverTitle(c, cfg.title);
+      res(out.toDataURL('image/png'));
+    };
+    img.onerror = rej;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+function saveDataUrl(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
+let coverUrls = {};
+async function refreshCovers() {
+  const box = $('covers');
+  box.innerHTML = '';
+  for (const key of Object.keys(COVERS)) {
+    const url = await renderCover(key);
+    coverUrls[key] = url;
+    const b = document.createElement('button');
+    b.title = `Зберегти обкладинку епізоду ${key.slice(2)}`;
+    b.innerHTML = `<img src="${url}" alt="Обкладинка епізоду ${key.slice(2)}: ${COVERS[key].title.replace(/\*/g, '')}">`;
+    b.onclick = () => saveDataUrl(url, `oblozhka-ep${key.slice(2)}.png`);
+    box.append(b);
+  }
+}
+$('coversAll').onclick = async () => {
+  for (const key of Object.keys(COVERS)) { saveDataUrl(coverUrls[key] || await renderCover(key), `oblozhka-ep${key.slice(2)}.png`); await new Promise(r => setTimeout(r, 300)); }
+};
+
 /* ================== Інтерфейс ================== */
 function setSource(v) {
   source = v;
@@ -898,7 +1000,7 @@ $('elVoice').value = store.get('elVoice') || '';
 $('elModel').value = store.get('elModel') || 'eleven_multilingual_v2';
 
 $('bgSel').value = settings.bg; $('capSel').value = settings.cap;
-$('bgSel').onchange = e => { settings.bg = e.target.value; store.set('bg', settings.bg); };
+$('bgSel').onchange = e => { settings.bg = e.target.value; store.set('bg', settings.bg); refreshCovers(); };
 $('capSel').onchange = e => { settings.cap = e.target.value; store.set('cap', settings.cap); };
 
 const preset = $('preset');
@@ -932,6 +1034,7 @@ addEventListener('keydown', e => {
 
 parseScript(); showLine();
 requestAnimationFrame(frame);
+refreshCovers();
 </script>
 </body>
 </html>
