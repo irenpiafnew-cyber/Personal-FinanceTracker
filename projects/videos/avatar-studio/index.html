@@ -252,7 +252,7 @@ const SCRIPTS = {
 [smile] І пишеш першу фразу: «Зроби мені сторінку-візитку».
 [laugh] А далі просто дивишся, як воно саме все робить!
 [smile] Наступного разу покажу свій перший сайт. Підпишись, щоб не пропустити!` },
-  ep3: { name: '3 · Мій перший сайт', text: `[wow] Цей сайт я зробила за один вечір. Без дизайнера.
+  ep3: { name: '3 · Мій перший сайт', text: `[wow] Цей сайт я зробила за кілька вечорів. Без дизайнера.
 [smile] Показую, як це було.
 [calm] Я написала Claude Code: «Зроби преміальне портфоліо для мене».
 [hmm] Але так пишуть усі. Секрет — у деталях.
@@ -590,7 +590,7 @@ const store = { get: k => { try { return localStorage.getItem('studio.' + k); } 
                 set: (k, v) => { try { localStorage.setItem('studio.' + k, v); } catch {} },
                 del: k => { try { localStorage.removeItem('studio.' + k); } catch {} } };
 const state = { emo: 'smile', open: 0, blink: 0, px: 0, py: 0, t: 0 };
-const settings = { bg: store.get('bg') || 'park', cap: store.get('cap') || 'words' };
+const settings = { bg: store.get('bg') || 'park',  // Парк — фон серії cap: store.get('cap') || 'words' };
 const cv = $('cv'), ctx = cv.getContext('2d'), msg = $('msg');
 let lines = [], idx = 0, revealAt = [], lineProgress = 0;
 let source = 'mic', mode = 'idle';                 // idle | live | countdown | rec
