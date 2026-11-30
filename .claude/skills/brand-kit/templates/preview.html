@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бренд-борд</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 400 1rem/1.6 var(--font-body); padding: 48px max(16px, 5vw); }
+  h1, h2, .display { font-family: var(--font-heading); font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+  h1 { font-size: clamp(2.5rem, 7vw, 5.5rem); }
+  h1 em { font-style: italic; font-weight: 500; color: var(--accent); }
+  h2 { font-size: 1.5rem; margin: 56px 0 16px; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .sw { border-radius: 20px; overflow: hidden; border: 1px solid color-mix(in oklab, var(--fg) 12%, transparent); }
+  .sw div { height: 96px; }
+  .sw p { padding: 10px 12px; font-size: .85rem; display: grid; }
+  code { font-family: ui-monospace, Menlo, monospace; font-variant-ligatures: none; }
+  .hex { color: var(--muted); font-family: ui-monospace, Menlo, monospace; text-transform: uppercase; }
+  .type { display: grid; gap: 12px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { padding: 14px 28px; border-radius: var(--radius); background: var(--accent-strong); color: var(--on-accent); font-weight: 700; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--fg); }
+  a.link { color: var(--accent-strong); font-weight: 500; }
+  .cover { width: 180px; aspect-ratio: 9/16; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; justify-content: flex-start;
+           background: linear-gradient(160deg, var(--accent), var(--accent-strong)); color: var(--on-accent); }
+  .cover b { font-family: var(--font-heading); font-size: 1.9rem; line-height: 1; }
+  .cover span { margin-top: 8px; font-size: .8rem; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-2); margin-right: 6px; }
+</style>
+</head>
+<body>
+  <p class="muted">Бренд-борд · згенеровано скілом brand-kit</p>
+  <h1>Назва <em>бренду</em></h1>
+
+  <h2>Кольори</h2>
+  <div class="grid">
+    <div class="sw"><div style="background:var(--bg)"></div><p><code>--bg</code> <span class="hex" data-var="--bg"></span></p></div>
+    <div class="sw"><div style="background:var(--fg)"></div><p><code>--fg</code> <span class="hex" data-var="--fg"></span></p></div>
+    <div class="sw"><div style="background:var(--muted)"></div><p><code>--muted</code> <span class="hex" data-var="--muted"></span></p></div>
+    <div class="sw"><div style="background:var(--accent)"></div><p><code>--accent</code> <span class="hex" data-var="--accent"></span></p></div>
+    <div class="sw"><div style="background:var(--accent-strong)"></div><p><code>--accent-strong</code> <span class="hex" data-var="--accent-strong"></span></p></div>
+    <div class="sw"><div style="background:var(--accent-2)"></div><p><code>--accent-2</code> <span class="hex" data-var="--accent-2"></span></p></div>
+  </div>
+
+  <h2>Типографіка</h2>
+  <div class="type">
+    <p class="display" style="font-size:3rem">Заголовок <em style="color:var(--accent)">курсивом</em></p>
+    <p>Основний текст: так звучить бренд у звичайному абзаці. Читається легко, з повітрям між рядками.</p>
+    <p class="muted">Другорядний текст для підписів і дат.</p>
+  </div>
+
+  <h2>Елементи</h2>
+  <div class="btns">
+    <a class="btn" href="#">Головна дія</a>
+    <a class="btn ghost" href="#">Друга дія</a>
+    <a class="link" href="#">Посилання →</a>
+    <span><span class="dot"></span>декор другим акцентом</span>
+  </div>
+
+  <h2>Обкладинка 9:16</h2>
+  <div class="cover"><b>Хук ролика</b><span>підзаголовок</span></div>
+<script>
+  // Показує поточні HEX під кожним свотчем (світла/темна тема — з tokens.css)
+  const css = getComputedStyle(document.documentElement);
+  document.querySelectorAll('.hex').forEach(el => { el.textContent = css.getPropertyValue(el.dataset.var).trim(); });
+</script>
+</body>
+</html>

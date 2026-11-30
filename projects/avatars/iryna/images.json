@@ -1,0 +1,20 @@
+{
+  "character": "projects/avatars/iryna.md",
+  "references": [
+    {"tag": "iryna", "image": "../cartoon/iryna-cartoon.svg"}
+  ],
+  "shots": [
+    {
+      "id": "ava-social-1x1",
+      "ratio": "1080:1080",
+      "prompt": "Close-up editorial portrait of @iryna: woman with long straight dark-blonde hair with lighter ends and center part, grey-green eyes, fair skin, full lips, wearing oversized hexagonal black glasses with red and coral temples, gentle confident smile, looking at camera, light acid-wash denim jacket, soft lavender gradient studio background, soft key light, subtle violet rim light, 3D stylized soft clay look, high detail. No text.",
+      "seed": 4101
+    },
+    {
+      "id": "host-9x16",
+      "ratio": "1080:1920",
+      "prompt": "Waist-up front-facing portrait of @iryna as a friendly video host: woman with long straight dark-blonde hair with lighter ends and center part, grey-green eyes, wearing oversized hexagonal black glasses with red and coral temples, neutral calm expression, mouth closed, even soft lighting, plain lavender background, shoulders in frame, 3D stylized soft clay look. No text.",
+      "seed": 4102
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "target": "projects/sites/iryna-portfolio/index.html",
+  "date": "2026-11-30",
+  "runs": {
+    "mobile-light": {
+      "overflow": {
+        "scrollWidth": 390,
+        "viewport": 390,
+        "offenders": []
+      },
+      "tapTargets": [],
+      "contrast": {
+        "checked": 76,
+        "skipped": 0,
+        "fails": []
+      },
+      "hidden": [],
+      "meta": {
+        "lang": "uk",
+        "title": "Ірина — сайти, ролики, аватари",
+        "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
+        "viewport": "width=device-width,initial-scale=1",
+        "og:title": "Ірина — сайти, ролики, аватари",
+        "og:image": "https://iryna-portfolio-pink.vercel.app/og.png",
+        "favicon": true,
+        "h1": 1
+      },
+      "images": {
+        "total": 0,
+        "noAlt": []
+      },
+      "fonts": [
+        "Manrope",
+        "Playfair Display"
+      ],
+      "pageHeight": 5291,
+      "loadMs": 1124,
+      "cta": {
+        "found": true,
+        "text": "Розпочати проєкт →",
+        "bottom": 602,
+        "vh": 844,
+        "visible": true
+      }
+    },
+    "mobile-dark": {
+      "overflow": {
+        "scrollWidth": 390,
+        "viewport": 390,
+        "offenders": []
+      },
+      "tapTargets": [],
+      "contrast": {
+        "checked": 76,
+        "skipped": 0,
+        "fails": []
+      },
+      "hidden": [],
+      "meta": {
+        "lang": "uk",
+        "title": "Ірина — сайти, ролики, аватари",
+        "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
+        "viewport": "width=device-width,initial-scale=1",
+        "og:title": "Ірина — сайти, ролики, аватари",
+        "og:image": "https://iryna-portfolio-pink.vercel.app/og.png",
+        "favicon": true,
+        "h1": 1
+      },
+      "images": {
+        "total": 0,
+        "noAlt": []
+      },
+      "fonts": [
+        "Manrope",
+        "Playfair Display"
+      ],
+      "pageHeight": 5291,
+      "loadMs": 1181,
+      "cta": {
+        "found": true,
+        "text": "Розпочати проєкт →",
+        "bottom": 602,
+        "vh": 844,
+        "visible": true
+      }
+    },
+    "desktop-light": {
+      "overflow": {
+        "scrollWidth": 1440,
+        "viewport": 1440,
+        "offenders": []
+      },
+      "tapTargets": [],
+      "contrast": {
+        "checked": 79,
+        "skipped": 0,
+        "fails": []
+      },
+      "hidden": [],
+      "meta": {
+        "lang": "uk",
+        "title": "Ірина — сайти, ролики, аватари",
+        "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
+        "viewport": "width=device-width,initial-scale=1",
+        "og:title": "Ірина — сайти, ролики, аватари",
+        "og:image": "https://iryna-portfolio-pink.vercel.app/og.png",
+        "favicon": true,
+        "h1": 1
+      },
+      "images": {
+        "total": 0,
+        "noAlt": []
+      },
+      "fonts": [
+        "Manrope",
+        "Playfair Display"
+      ],
+      "pageHeight": 4956,
+      "loadMs": 1141,
+      "cta": {
+        "found": true,
+        "text": "Розпочати проєкт →",
+        "bottom": 793,
+        "vh": 900,
+        "visible": true
+      }
+    },
+    "desktop-dark": {
+      "overflow": {
+        "scrollWidth": 1440,
+        "viewport": 1440,
+        "offenders": []
+      },
+      "tapTargets": [],
+      "contrast": {
+        "checked": 79,
+        "skipped": 0,
+        "fails": []
+      },
+      "hidden": [],
+      "meta": {
+        "lang": "uk",
+        "title": "Ірина — сайти, ролики, аватари",
+        "description": "Створюю преміальні сайти, короткі відео для TikTok і YouTube Shorts та AI-аватари для брендів.",
+        "viewport": "width=device-width,initial-scale=1",
+        "og:title": "Ірина — сайти, ролики, аватари",
+        "og:image": "https://iryna-portfolio-pink.vercel.app/og.png",
+        "favicon": true,
+        "h1": 1
+      },
+      "images": {
+        "total": 0,
+        "noAlt": []
+      },
+      "fonts": [
+        "Manrope",
+        "Playfair Display"
+      ],
+      "pageHeight": 4956,
+      "loadMs": 1039,
+      "cta": {
+        "found": true,
+        "text": "Розпочати проєкт →",
+        "bottom": 793,
+        "vh": 900,
+        "visible": true
+      }
+    }
+  },
+  "console": [],
+  "failedRequests": [],
+  "reducedMotion": []
+}

@@ -18,7 +18,10 @@
 ## Структура репозиторію
 - `projects/sites/` — сайти (кожен у своїй папці)
 - `projects/videos/` — сценарії та розкадровки роликів
+- `projects/videos/avatar-studio/` — **студія аватара**: мультик-Ірина говорить (мікрофон / аудіофайл / ElevenLabs), емоції, субтитри по словах, запис 9:16. Інструкція — `README.md` поруч
 - `projects/avatars/` — промпти й описи аватарів
+- `projects/brand/` — бренд студії: `brand.md`, `tokens.css`, бренд-борд
+- `projects/cases/` — кейси для портфоліо: текст, og-картинка, карусель
 - `.claude/agents/` — команда агентів
 - `.claude/skills/` — скіли (повторювані рецепти)
 - `docs/` — навчальні матеріали
@@ -38,4 +41,12 @@
 | `content-strategist` | контент-план, ідеї, позиціонування |
 
 ## Скіли
-`/premium-website`, `/short-video`, `/avatar-prompt`, `/skill-writer`
+`/brand-kit`, `/premium-website`, `/site-qa`, `/deploy-site`, `/short-video`, `/shorts-cover`, `/subtitles`, `/voiceover`, `/ai-video-clip`, `/ai-feature`, `/case-study`, `/studio-retro`, `/avatar-prompt`, `/skill-writer`, `/studio-playbook` (протокол: кого кликати, цикл роботи, довідники руху/вебу/відео)
+
+## Правила студії
+- **Одне правило — одне місце.** Правила задачі живуть у скілі; агент читає скіл і додає лише свою експертизу, не переписує.
+- Кожен скіл має розділи «Чекліст якості» і «Зв'язки» (що до, що після, що робити без конектора).
+- Після змін у скілах: `bash .claude/skills/skill-writer/scripts/check-skills.sh`.
+- Бренд — єдине джерело в `projects/brand/brand.md` і `projects/brand/tokens.css`.
+- План розвитку студії: `docs/STUDIO-SKILLS-PROMPT.md`.
+- **Говорячий аватар — лише через студію аватара** (`projects/videos/avatar-studio/`). Нерухомі аніматики не видавати за ролик: це чернетка темпу, і так її й називати.

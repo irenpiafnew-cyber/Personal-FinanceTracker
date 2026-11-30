@@ -1,0 +1,21 @@
+{
+  "model": "veo3.1_fast",
+  "video": "projects/videos/2026-11-28-znayomtes-ai-dvijnyk.md",
+  "shots": [
+    {
+      "id": "s1-glitch-intro",
+      "for": "0–2 с, хук «Це не я» — перехід перед появою аватара",
+      "prompt": "Vertical 9:16. A stylized cartoon portrait of a young woman with long blonde hair and oversized hexagonal black glasses with coral temples comes to life: she blinks, smiles and tilts her head slightly toward the camera. Subtle digital glitch flicker in soft lavender and violet tones at the start, then clean and stable. Soft studio light, gentle slow push-in. No text, no captions.",
+      "duration": 4,
+      "image": "../../../avatars/cartoon/iryna-cartoon.svg",
+      "seed": 7310
+    },
+    {
+      "id": "s2-sites-flythrough",
+      "for": "19–25 с, «сайти, ролики й аватари» — B-roll",
+      "prompt": "Vertical 9:16. Slow cinematic camera glide through a dreamy lavender studio space where floating glass panels display elegant website layouts, vertical short videos and round avatar portraits. Soft violet and coral light accents, shallow depth of field, premium minimal aesthetic, smooth motion. No readable text, no logos, no people.",
+      "duration": 6,
+      "seed": 7311
+    }
+  ]
+}

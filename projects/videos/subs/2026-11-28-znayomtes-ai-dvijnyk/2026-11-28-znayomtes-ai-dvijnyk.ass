@@ -1,0 +1,33 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Brand,Manrope ExtraBold,84,&H00FFFFFF,&H00FFFFFF,&H0028151A,&H64000000,0,0,0,0,100,100,2,0,1,4,3,2,162,162,557,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Це не я.
+Dialogue: 0,0:00:02.00,0:00:03.50,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Це мій {\c&H004E5AFF}AI-двійник.{\c&H00FFFFFF}
+Dialogue: 0,0:00:03.50,0:00:05.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Ролик записав він.
+Dialogue: 0,0:00:05.00,0:00:06.42,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}Справжня{\c&H00FFFFFF} я — ось.
+Dialogue: 0,0:00:06.42,0:00:08.20,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Окуляри ті самі, зйомок
+Dialogue: 0,0:00:08.20,0:00:09.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}— нуль.
+Dialogue: 0,0:00:09.00,0:00:11.31,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Спочатку я зробила
+Dialogue: 0,0:00:11.31,0:00:14.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}портрет{\c&H00FFFFFF} з одного {\c&H00FF859D}фото…{\c&H00FFFFFF}
+Dialogue: 0,0:00:14.00,0:00:16.55,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}…потім {\c&H00FF859D}оживила{\c&H00FFFFFF} його
+Dialogue: 0,0:00:16.55,0:00:19.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}і дала йому голос.
+Dialogue: 0,0:00:19.00,0:00:20.46,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Тепер він допомагає
+Dialogue: 0,0:00:20.46,0:00:22.09,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}мені створювати {\c&H00FF859D}сайти,{\c&H00FFFFFF}
+Dialogue: 0,0:00:22.09,0:00:23.49,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}ролики{\c&H00FFFFFF} й {\c&H00FF859D}аватари{\c&H00FFFFFF} —
+Dialogue: 0,0:00:23.49,0:00:25.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}ось мій перший {\c&H00FF859D}сайт.{\c&H00FFFFFF}
+Dialogue: 0,0:00:25.00,0:00:25.92,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}{\c&H00FF859D}Довірили{\c&H00FFFFFF} б {\c&H00FF859D}канал{\c&H00FFFFFF}
+Dialogue: 0,0:00:25.92,0:00:26.67,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}AI-двійнику?
+Dialogue: 0,0:00:26.67,0:00:27.42,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}Підписуйтесь
+Dialogue: 0,0:00:27.42,0:00:28.38,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}і пишіть «плюс» —
+Dialogue: 0,0:00:28.38,0:00:29.38,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}покажу, як зробити
+Dialogue: 0,0:00:29.38,0:00:30.00,Brand,,0,0,0,,{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}такого ж.

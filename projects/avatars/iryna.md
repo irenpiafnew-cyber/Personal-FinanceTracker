@@ -6,6 +6,7 @@
 | Волосся | Довге пряме, темно-русе з освітленими кінчиками, проділ посередині | `long straight dark-blonde hair with lighter blonde ends, center part` |
 | Очі | Сіро-зелені | `grey-green eyes` |
 | Обличчя | Світла шкіра, виразні повні губи, м'які риси | `fair skin, full lips, soft features` |
+| ⭐ **Фірмова усмішка** | Невелика щілинка між двома передніми верхніми зубами (діастема), видно, коли усміхаєшся | `small natural gap between her two upper front teeth` |
 | ⭐ **Фірмова деталь** | Великі шестикутні окуляри: чорна оправа, червоно-коралові дужки | `oversized hexagonal black glasses with red and coral temples` |
 | Стиль | Casual-chic: oversize світлий денім, чорна міді-сукня, леопардові лофери, чорна сумка crossbody | `light acid-wash oversized denim jacket` / `black off-shoulder midi dress` |
 | Палітра бренду | Лаванда `#7C5CFF` · чорний `#1A1528` · корал з окулярів `#FF5A4E` | `lavender and soft violet tones, coral accent` |
@@ -18,13 +19,19 @@
 woman with long straight dark-blonde hair with lighter ends and center part, grey-green eyes, fair skin, full lips, wearing oversized hexagonal black glasses with red and coral temples
 ```
 
+**Додаток для усмішки** (дописуй, лише коли в кадрі усмішка із зубами):
+```
+warm open smile showing teeth, with a small natural gap between her two upper front teeth
+```
+> ⚠️ У спокійні кадри (рот закритий) цю фразу **не** додавай, бо генератор почне насильно відкривати рот. Щілинка доречна тільки там, де видно зуби.
+
 ---
 
 ## 2. Промпти
 
 ### A. Аватарка для соцмереж (1:1)
 ```
-Close-up editorial portrait of a woman with long straight dark-blonde hair with lighter ends and center part, grey-green eyes, fair skin, full lips, wearing oversized hexagonal black glasses with red and coral temples, gentle confident smile, looking at camera, light acid-wash denim jacket, soft lavender gradient studio background, soft key light from the left, subtle violet rim light, photorealistic, shot on 85mm lens f/1.8, natural skin texture, high detail
+Close-up editorial portrait of a woman with long straight dark-blonde hair with lighter ends and center part, grey-green eyes, fair skin, full lips, wearing oversized hexagonal black glasses with red and coral temples, warm open smile showing teeth, with a small natural gap between her two upper front teeth, looking at camera, light acid-wash denim jacket, soft lavender gradient studio background, soft key light from the left, subtle violet rim light, photorealistic, shot on 85mm lens f/1.8, natural skin texture, high detail
 ```
 Midjourney: додай `--ar 1:1 --style raw`.
 
@@ -48,7 +55,7 @@ Midjourney: `--ar 16:9 --style raw`.
 
 ### Negative prompt (для Flux, Leonardo, Stable Diffusion)
 ```
-cartoon, 3d render, plastic skin, over-smoothed face, distorted glasses, asymmetric lenses, extra fingers, deformed hands, text, watermark, logo, oversaturated
+cartoon, 3d render, plastic skin, over-smoothed face, distorted glasses, asymmetric lenses, extra fingers, deformed hands, text, watermark, logo, oversaturated, perfect veneers, overly perfect teeth, missing teeth, wide gaps between all teeth
 ```
 
 ---
@@ -63,6 +70,8 @@ cartoon, 3d render, plastic skin, over-smoothed face, distorted glasses, asymmet
 | **Leonardo** | Image Guidance → **Character Reference**, сила Mid або High |
 | **Gemini (Nano Banana) / ChatGPT** | Завантаж фото і напиши: «Зроби студійний портрет цієї жінки…» + промпт. Найпростіший старт: добре тримає схожість |
 
+**Щілинка між зубами:** генератори люблять «вирівнювати» зуби до ідеальних вінірів. Якщо щілинка зникла, візьми другим референсом фото, де ти усміхаєшся із зубами, а у Flux Kontext / Gemini допиши: «keep the small gap between her upper front teeth».
+
 **Найкраще фото-референс** — перше (крупний план). Друге, у повний зріст, бери для промпту Г.
 
 ---
@@ -73,6 +82,7 @@ cartoon, 3d render, plastic skin, over-smoothed face, distorted glasses, asymmet
    - камера на рівні очей, світло з вікна спереду-збоку;
    - ⚠️ **окуляри:** став світло збоку під кутом 45°, щоб не було відблисків у лінзах (або вибери лінзи з антиблиском);
    - говори спокійно, з легкою усмішкою, роби природні паузи; руки нижче кадру;
+   - кілька разів усміхнися **відкрито, із зубами**, щоб двійник «вивчив» твою щілинку і не замінив її голлівудською усмішкою;
    - фон рівний, однотонний або лавандовий.
 2. HeyGen → **Avatars → Create Instant Avatar / Digital Twin** → завантаж відео → запиши відео-згоду (так платформа перевіряє, що це справді ти).
 3. **Голос:** клонуй свій (Voice Clone, 1–2 хвилини чистого запису) або вибери готовий.
@@ -85,6 +95,7 @@ cartoon, 3d render, plastic skin, over-smoothed face, distorted glasses, asymmet
 ## 5. Чекліст
 - [ ] Окуляри на кожному зображенні однакові: шестикутні, чорні, з червоно-кораловими дужками
 - [ ] Колір волосся й проділ збігаються з оригіналом
+- [ ] В усмішці із зубами є щілинка між передніми верхніми зубами (не «ідеальні вініри» і не щілини між усіма зубами)
 - [ ] Шкіра з природною текстурою, без «пластику»
 - [ ] Руки без зайвих пальців
 - [ ] На фоні є лавандовий акцент бренду

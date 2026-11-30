@@ -1,0 +1,19 @@
+# QA: повні скріншоти сторінок важкі — лишаються локально
+projects/sites/*/qa/*-full.png
+# Відео важкі — лишаються локально
+projects/videos/**/*.mp4
+# Підготовлені кадри для AI-генерації — відтворюються скриптом
+projects/videos/clips/*/frames/
+# Згенеровані варіанти аватарів: обрані копіюються вручну поруч, решта — локально
+projects/avatars/*/gen/
+projects/avatars/*/frames/
+# Кеш Python
+__pycache__/
+# Скріншоти ×3 для кейсів — важкі, відтворюються shoot.js
+projects/cases/*/shots/
+# Озвучка: аудіо важке і відтворюється скриптом — у git лише log.json і voice.srt
+projects/videos/voice/**/*.mp3
+projects/videos/voice/**/*.wav
+projects/videos/voice/**/*.dry.*
+projects/videos/animatic/*/work/
+_check/
