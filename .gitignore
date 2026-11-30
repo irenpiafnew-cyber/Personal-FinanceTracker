@@ -2,3 +2,5 @@
 projects/sites/*/qa/*-full.png
 # Відео важкі — лишаються локально
 projects/videos/**/*.mp4
+# Підготовлені кадри для AI-генерації — відтворюються скриптом
+projects/videos/clips/*/frames/
