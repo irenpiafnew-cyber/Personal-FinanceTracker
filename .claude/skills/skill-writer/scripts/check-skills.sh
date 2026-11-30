@@ -17,8 +17,11 @@ for f in .claude/skills/*/SKILL.md; do
   lines=$(wc -l < "$f")
   [ "$lines" -le 150 ] || errs+=("$lines рядків — винеси частину в references/ чи templates/")
   # Посилання на файли всередині скіла мають існувати
-  for ref in $(grep -oE '(templates|references|scripts|examples)/[A-Za-z0-9._/-]+' "$f" | sort -u); do
-    [ -e "$(dirname "$f")/$ref" ] || errs+=("посилання на відсутній файл $ref")
+  # Посилання «інший-скіл/scripts/…» перевіряємо в папці того скіла
+  for ref in $(grep -oE '([a-z0-9-]+/)?(templates|references|scripts|examples)/[A-Za-z0-9._/-]+' "$f" | sort -u); do
+    owner="${ref%%/*}"
+    if [ -d ".claude/skills/$owner" ]; then base=".claude/skills"; else base="$(dirname "$f")"; ref="${ref#*/}"; [[ "$owner" =~ ^(templates|references|scripts|examples)$ ]] && ref="$owner/$ref"; fi
+    [ -e "$base/$ref" ] || errs+=("посилання на відсутній файл $ref")
   done
   if [ ${#errs[@]} -eq 0 ]; then
     echo "✅ $dir"

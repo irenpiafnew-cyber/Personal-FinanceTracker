@@ -11,3 +11,7 @@ projects/avatars/*/frames/
 __pycache__/
 # Скріншоти ×3 для кейсів — важкі, відтворюються shoot.js
 projects/cases/*/shots/
+# Озвучка: аудіо важке і відтворюється скриптом — у git лише log.json і voice.srt
+projects/videos/voice/**/*.mp3
+projects/videos/voice/**/*.wav
+projects/videos/voice/**/*.dry.*

@@ -33,7 +33,7 @@
 
 ## 2. Дорожня карта скілів
 
-Стан на 2026-11-30 (деталі — `docs/retro/2026-11-30-studio-build.md`). Було 4 скіли, стало 13.
+Стан на 2026-11-30 (деталі — `docs/retro/2026-11-30-studio-build.md`). Було 4 скіли, стало 14.
 
 | Скіл | Що робить | Інструменти | Статус |
 |---|---|---|---|
@@ -47,9 +47,9 @@
 | `ai-feature` | AI-фіча на сайті з тестами й захистом бюджету | Claude API, Vercel | ✅ (чекає ключа) |
 | `case-study` | кейс: текст з фактами, og, карусель | Playwright | ✅ |
 | `studio-retro` | стан студії + знахідки → правки скілів | git | ✅ |
-| `voiceover` | озвучка сценарію голосом (українська) | Runway → ElevenLabs | 🔜 кандидат |
+| `voiceover` | озвучка покадрово під таймінги, −14 LUFS, `voice.srt` для субтитрів | Runway → ElevenLabs | ✅ (чекає кредитів) |
 | `lead-form` | збереження заявок з брифу + сповіщення | Supabase | 🔜 кандидат |
-| `og-meta` | og:image, favicon, мета з кейсу → у сайт | — | ▫️ можна в `deploy-site` |
+| `og-meta` | og:image, favicon, мета з кейсу → у сайт | — | ✅ зроблено вручну для портфоліо; кандидат у `deploy-site` |
 
 **Ланцюжок продукту:** `brand-kit` → `premium-website` → `site-qa` → `deploy-site` → `case-study`.
 **Ланцюжок ролика:** `short-video` → `avatar-prompt` → `ai-video-clip` → `subtitles` → `shorts-cover`.
