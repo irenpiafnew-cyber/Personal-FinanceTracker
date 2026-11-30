@@ -31,22 +31,25 @@
 
 ---
 
-## 2. Яких скілів не вистачає (дорожня карта)
+## 2. Дорожня карта скілів
 
-Зараз є: `premium-website`, `short-video`, `avatar-prompt`, `skill-writer`.
+Стан на 2026-11-30 (деталі — `docs/retro/2026-11-30-studio-build.md`). Було 4 скіли, стало 13.
 
-| # | Скіл | Що робить | Інструменти | Пріоритет |
-|---|---|---|---|---|
-| 1 | `brand-kit` | паспорт бренду: кольори, шрифти, тон, логотип → `brand.md` + CSS-токени | Figma / Canva | 🔥 перший — від нього залежать усі інші |
-| 2 | `site-qa` | скріншоти desktop + mobile, контраст, `prefers-reduced-motion`, Lighthouse | Playwright | 🔥 |
-| 3 | `deploy-site` | `index.html` → живе посилання на Vercel, чекліст перед публікацією | Vercel | 🔥 |
-| 4 | `ai-video-clip` | з розкадровки `short-video` → промпти й генерація кліпів | Runway | ⭐ |
-| 5 | `shorts-cover` | обкладинка/thumbnail 9:16 і 16:9 у стилі бренду | Canva | ⭐ |
-| 6 | `subtitles` | `.srt` + стилізовані субтитри, вшивання через ffmpeg | ffmpeg | ⭐ |
-| 7 | `ai-feature` | додати в сайт AI-фічу (чат-бот, генератор) на Claude API + Vercel | Claude API, Vercel | ⭐ |
-| 8 | `lead-form` | форма заявок → Supabase + повідомлення | Supabase | ▫️ |
-| 9 | `case-study` | оформити готовий проєкт у кейс для портфоліо | Playwright, Canva | ▫️ |
-| 10 | `studio-retro` | після проєкту: що спрацювало → оновити скіли | — | ▫️ |
+| Скіл | Що робить | Інструменти | Статус |
+|---|---|---|---|
+| `brand-kit` | бренд → `brand.md` + `tokens.css` + бренд-борд, перевірка контрасту | Playwright, Canva | ✅ |
+| `site-qa` | скріншоти 4 режимів, контраст, зони натиску, reduced motion, звіт | Playwright | ✅ |
+| `deploy-site` | GitHub-гілка → Vercel, перевірка доступу | Vercel | ✅ |
+| `shorts-cover` | обкладинки 9:16 і 16:9 з безпечними зонами | Playwright, Canva | ✅ |
+| `subtitles` | `.srt` + субтитри бренду, вшиті ffmpeg, перевірка темпу | ffmpeg | ✅ |
+| `ai-video-clip` | план → кошторис → згода → кліпи | Runway | ✅ (чекає кредитів) |
+| `avatar-prompt` + генерація | зображення з референсом для узгодженості | Runway | ✅ (чекає кредитів) |
+| `ai-feature` | AI-фіча на сайті з тестами й захистом бюджету | Claude API, Vercel | ✅ (чекає ключа) |
+| `case-study` | кейс: текст з фактами, og, карусель | Playwright | ✅ |
+| `studio-retro` | стан студії + знахідки → правки скілів | git | ✅ |
+| `voiceover` | озвучка сценарію голосом (українська) | Runway → ElevenLabs | 🔜 кандидат |
+| `lead-form` | збереження заявок з брифу + сповіщення | Supabase | 🔜 кандидат |
+| `og-meta` | og:image, favicon, мета з кейсу → у сайт | — | ▫️ можна в `deploy-site` |
 
 **Ланцюжок продукту:** `brand-kit` → `premium-website` → `site-qa` → `deploy-site` → `case-study`.
 **Ланцюжок ролика:** `short-video` → `avatar-prompt` → `ai-video-clip` → `subtitles` → `shorts-cover`.
