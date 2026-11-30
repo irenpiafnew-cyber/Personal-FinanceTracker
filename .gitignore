@@ -4,3 +4,6 @@ projects/sites/*/qa/*-full.png
 projects/videos/**/*.mp4
 # Підготовлені кадри для AI-генерації — відтворюються скриптом
 projects/videos/clips/*/frames/
+# Згенеровані варіанти аватарів: обрані копіюються вручну поруч, решта — локально
+projects/avatars/*/gen/
+projects/avatars/*/frames/
