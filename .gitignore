@@ -7,3 +7,5 @@ projects/videos/clips/*/frames/
 # Згенеровані варіанти аватарів: обрані копіюються вручну поруч, решта — локально
 projects/avatars/*/gen/
 projects/avatars/*/frames/
+# Кеш Python
+__pycache__/
