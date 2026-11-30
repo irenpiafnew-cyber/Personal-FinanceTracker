@@ -102,3 +102,4 @@
 | Альтернативи | «*AI*-двійник замість мене» · «Я цього *не* знімала» |
 | Shorts / TikTok / Reels | `covers/2026-11-28-znayomtes-ai-dvijnyk/shorts.png` (1080×1920) |
 | YouTube | `covers/2026-11-28-znayomtes-ai-dvijnyk/youtube.png` (1280×720) |
+| Canva (редагована версія) | https://canva.link/lgs3lmz7hqeql6d |
