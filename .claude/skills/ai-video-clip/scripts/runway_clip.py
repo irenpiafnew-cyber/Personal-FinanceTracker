@@ -18,9 +18,9 @@ import base64, json, mimetypes, os, subprocess, sys, time, urllib.request, urlli
 API, VERSION = "https://api.dev.runwayml.com", "2024-11-06"
 # Обмеження кожної моделі — НЕ переносити між моделями (див. api.md)
 MODELS = {
-    "veo3.1_fast": {"ratio": "1080:1920", "durations": [4, 6, 8], "prompt_max": 1000,
+    "veo3.1_fast": {"ratio": "1080:1920", "durations": [8], "prompt_max": 1000,
                     "credits_per_s": 10, "extra": {"audio": False},
-                    "note": "1080×1920, без звуку (голос додаємо окремо); найдешевший нативний вертикальний Full HD"},
+                    "note": "1080×1920 лише 8 с (обмеження Runway з 2026-12), без звуку (голос додаємо окремо); найдешевший нативний вертикальний Full HD"},
     "gen4.5":      {"ratio": "720:1280", "durations": list(range(2, 11)), "prompt_max": 1000,
                     "credits_per_s": 12, "extra": {},
                     "note": "720×1280, будь-яка тривалість 2–10 с; власна модель Runway, стабільний рух"},
