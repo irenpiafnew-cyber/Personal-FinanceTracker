@@ -19,3 +19,5 @@ projects/videos/animatic/*/work/
 _check/
 # Результати монтажу — відтворюються montage.sh
 projects/videos/clips/*/out/
+# Ключові кадри важкі (3–4 МБ PNG) — лишаються локально; у git лише gen/log.json і keyframes-preview.png
+projects/videos/clips/*/gen/*.png
