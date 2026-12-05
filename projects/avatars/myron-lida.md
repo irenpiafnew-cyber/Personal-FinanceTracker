@@ -5,7 +5,7 @@
 ## Паспорт: дід Мирон
 | | Опис | EN-ключ |
 |---|---|---|
-| Вік / вайб | 75, довготелесий жартівник, «вічний підліток» | lanky playful elderly man |
+| Вік / вайб | 75, стрункий, середнього зросту — лише трохи вищий за Ліду (її дулька на рівні його підборіддя), жартівник | slim elderly man of average height |
 | Обличчя | довгий ніс, кущасті білі брови, хитрі очі | long nose, bushy white eyebrows, mischievous eyes |
 | Волосся | лисина, пухнасті білі пасма з боків | bald head with fluffy white side tufts |
 | ⭐ Фірмова деталь | **величезні білі закручені вуса** + круглі окуляри в черепаховій оправі | huge white curled handlebar moustache, round tortoiseshell glasses |
@@ -14,7 +14,7 @@
 | Характер | пустун, романтик, танцюрист | |
 
 **Ключова фраза (дослівно в кожен промпт):**
-`Myron, a tall lanky elderly man with a bald head and fluffy white side tufts, a huge white curled handlebar moustache, round tortoiseshell glasses, a mustard knitted cardigan over a white shirt, brown corduroy trousers and bright red wool socks in brown felt slippers`
+`Myron, a slim elderly man of average height (only slightly taller than Lida) with a bald head and fluffy white side tufts, a huge white curled handlebar moustache, round tortoiseshell glasses, a mustard knitted cardigan over a white shirt, brown corduroy trousers and bright red wool socks in brown felt slippers`
 
 ## Паспорт: баба Ліда
 | | Опис | EN-ключ |
