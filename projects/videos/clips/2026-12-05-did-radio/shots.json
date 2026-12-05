@@ -7,7 +7,7 @@
       "id": "s1-radio",
       "for": "0–6 с · хук: дід вмикає радіо",
       "prompt": "Vertical 9:16. In a cozy retro kitchen, the elderly man with the big white curled moustache turns the knob of the old wooden radio, then wiggles his eyebrows and starts bobbing his shoulders to the music. The elderly woman at the table freezes mid-dumpling and slowly turns her head toward him with a suspicious look. Slow push-in camera. 3D animated feature film style, warm morning light, consistent characters, smooth natural motion. No text, no captions.",
-      "duration": 6,
+      "duration": 8,
       "image": "frames/k1-radio.jpg",
       "seed": 6401
     },
@@ -15,7 +15,7 @@
       "id": "s2-rollingpin",
       "for": "6–12 с · дід танцює з качалкою",
       "prompt": "Vertical 9:16. The lanky elderly man with the big white moustache dances goofily, wiggling his hips and singing into a wooden rolling pin like a microphone, his moustache bouncing. The short elderly woman in the polka-dot apron rolls her eyes with hands on hips, but her pink slipper starts tapping to the beat and she bites back a smile. Static camera, full-body framing. 3D animated feature film style, warm morning light, consistent characters, smooth natural motion. No text, no captions.",
-      "duration": 6,
+      "duration": 8,
       "image": "frames/k2-rollingpin.jpg",
       "seed": 6402
     },
@@ -23,7 +23,7 @@
       "id": "s3-twist",
       "for": "12–18 с · баба здається, твіст",
       "prompt": "Vertical 9:16. The elderly woman claps her floury hands, a puff of flour bursts into the sunbeams, she laughs and joins the elderly man; they dance the twist facing each other, knees bending low and back up, joyful and energetic. Slow camera orbit around the couple. 3D animated feature film style, warm morning light, consistent characters, smooth natural motion. No text, no captions.",
-      "duration": 6,
+      "duration": 8,
       "image": "frames/k3-twist.jpg",
       "seed": 6403
     },
@@ -31,7 +31,7 @@
       "id": "s4-dip",
       "for": "18–24 с · оберт і нахил ніс до носа",
       "prompt": "Vertical 9:16. The elderly man spins the elderly woman under his arm, then gently dips her backward; they end nose to nose, eyes closed, tender smiles, flour sparkling in golden light. Smooth slow camera push-in to their faces. 3D animated feature film style, warm morning light, consistent characters, smooth natural motion. No text, no captions.",
-      "duration": 6,
+      "duration": 8,
       "image": "frames/k4-dip.jpg",
       "seed": 6404
     },
@@ -39,7 +39,7 @@
       "id": "s5-cat",
       "for": "24–30 с · петля: кіт вмикає радіо знову",
       "prompt": "Vertical 9:16. In the flour-covered kitchen the elderly couple stands panting and smiling. The music stops. A fat fluffy ginger cat on the shelf lazily presses the radio button with its paw; the couple glance at the camera, shrug happily and start dancing again. Static wide shot. 3D animated feature film style, warm morning light, consistent characters, smooth natural motion. No text, no captions.",
-      "duration": 6,
+      "duration": 8,
       "image": "frames/k5-cat.jpg",
       "seed": 6405
     }
