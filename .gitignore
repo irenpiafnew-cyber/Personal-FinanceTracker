@@ -17,3 +17,5 @@ projects/videos/voice/**/*.wav
 projects/videos/voice/**/*.dry.*
 projects/videos/animatic/*/work/
 _check/
+# Результати монтажу — відтворюються montage.sh
+projects/videos/clips/*/out/

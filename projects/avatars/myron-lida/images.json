@@ -1,0 +1,24 @@
+{
+  "character": "projects/avatars/myron-lida.md",
+  "references": [],
+  "shots": [
+    {
+      "id": "myron",
+      "ratio": "1080:1920",
+      "prompt": "Full-body character reference of Myron, a tall lanky elderly man with a bald head and fluffy white side tufts, a huge white curled handlebar moustache, round tortoiseshell glasses, a mustard knitted cardigan over a white shirt, brown corduroy trousers and bright red wool socks in brown felt slippers. Standing in a relaxed playful pose, cheeky grin, looking at camera, whole body from head to slippers in frame, plain warm beige studio background, soft even light. 3D animated feature film style, soft stylized character with exaggerated proportions, big expressive eyes, subsurface skin, highly detailed fabric and hair textures. No text.",
+      "seed": 5201
+    },
+    {
+      "id": "lida",
+      "ratio": "1080:1920",
+      "prompt": "Full-body character reference of Lida, a short plump elderly woman with silver-white hair in a high bun tied with a red ribbon, red cat-eye glasses on a beaded chain, rosy round cheeks, a lilac house dress under a cherry-red apron with white polka dots, and fluffy pink slippers. Standing with hands on hips, one eyebrow raised, warm hidden smile, looking at camera, whole body from head to slippers in frame, plain warm beige studio background, soft even light. 3D animated feature film style, soft stylized character with exaggerated proportions, big expressive eyes, subsurface skin, highly detailed fabric and hair textures. No text.",
+      "seed": 5202
+    },
+    {
+      "id": "kitchen",
+      "ratio": "1080:1920",
+      "prompt": "Empty interior, no people: a cozy retro Ukrainian kitchen in warm morning sunlight: white tiled stove, embroidered towels with red patterns, sunflowers in a glass jar, enamel teapot with red dots, a wooden table dusted with flour with a tray of dumplings, an old wooden radio on a shelf, open floor space in the center for dancing, sunbeams through a lace-curtained window. 3D animated feature film style, warm cinematic lighting, highly detailed textures, vertical composition. No text.",
+      "seed": 5203
+    }
+  ]
+}
