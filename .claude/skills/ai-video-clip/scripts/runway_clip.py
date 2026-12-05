@@ -150,10 +150,14 @@ def main():
         rec = {"id": sid, "task": tid, "model": model, "prompt": p, "duration": d, "credits": cost,
                "status": t["status"], "date": time.strftime("%Y-%m-%d")}
         if t["status"] == "SUCCEEDED":
+            rec["url"] = t["output"][0]  # посилання тимчасове — записуємо ДО завантаження
+            json.dump(manifest + [rec], open(manifest_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
             dst = os.path.join(out_dir, f"{sid}.mp4")
-            urllib.request.urlretrieve(t["output"][0], dst)  # посилання тимчасові — зберігаємо одразу
-            rec["file"] = dst
-            print(f"✅ {sid} → {dst}")
+            try:
+                urllib.request.urlretrieve(rec["url"], dst); rec["file"] = dst; print(f"✅ {sid} → {dst}")
+            except Exception as e:  # noqa: BLE001
+                rec["download_error"] = str(e)[:200]
+                print(f"⚠️ {sid}: згенеровано, але не завантажено ({rec['url'].split('/')[2]}): {e}")
         else:
             rec["failure"] = f"{t.get('failureCode')}: {t.get('failure')}"
             print(f"❌ {sid}: {rec['failure']} — НЕ перезапускаю автоматично, спершу розберись з причиною")

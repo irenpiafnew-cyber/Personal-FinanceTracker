@@ -11,7 +11,7 @@ images.json: {"references": [{"tag": "iryna", "image": "шлях.png"}],
 Спільні Runway-функції (запити, підготовка картинок) — у скілі ai-video-clip, не дублюються тут.
 Поля й ціни звірено з docs.dev.runwayml.com/api.md і /guides/pricing.md (2026-11-30).
 """
-import json, os, re, sys, time, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../ai-video-clip/scripts"))
 from runway_clip import req, image_uri, USD_PER_CREDIT  # noqa: E402
@@ -83,8 +83,14 @@ def main():
         rec = {"id": s["id"], "task": tid, "prompt": s["prompt"], "seed": s.get("seed"), "status": t["status"],
                "credits": credits(body["ratio"]), "date": time.strftime("%Y-%m-%d")}
         if t["status"] == "SUCCEEDED":
-            dst = os.path.join(out, f"{s['id']}.png"); urllib.request.urlretrieve(t["output"][0], dst); rec["file"] = dst
-            print(f"✅ {s['id']} → {dst}")
+            rec["url"] = t["output"][0]  # посилання тимчасове (~24 год) — записуємо ДО завантаження, щоб оплачене не загубилось
+            log.append(rec); json.dump(log, open(log_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2); log.pop()
+            dst = os.path.join(out, f"{s['id']}.png")
+            try:
+                urllib.request.urlretrieve(rec["url"], dst); rec["file"] = dst; print(f"✅ {s['id']} → {dst}")
+            except Exception as e:  # noqa: BLE001 — напр. хост результатів не дозволений мережею
+                rec["download_error"] = str(e)[:200]
+                print(f"⚠️ {s['id']}: згенеровано, але не завантажено ({urllib.parse.urlparse(rec['url']).hostname}): {e}")
         else:
             rec["failure"] = f"{t.get('failureCode')}: {t.get('failure')}"; print(f"❌ {s['id']}: {rec['failure']}")
         log.append(rec); json.dump(log, open(log_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
