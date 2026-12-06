@@ -74,7 +74,15 @@ def http(method, url, body=None):
         sys.exit(f"❌ fal {e.code} на {url.split('?')[0]}: {e.read().decode()[:500]}")
 
 
-def data_uri(path):
+def data_uri(path, max_side=1920):
+    """Картинка як data URI. Великі PNG (Kling дає ~7 МБ) стискаємо в JPEG ≤ max_side, щоб запит не був десятки МБ."""
+    if os.path.getsize(path) > 1_500_000:
+        small = os.path.join(OUT, "tmp", os.path.splitext(os.path.basename(path))[0] + "_send.jpg")
+        os.makedirs(os.path.dirname(small), exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-vf",
+                        f"scale='min({max_side},iw)':'min({max_side},ih)':force_original_aspect_ratio=decrease",
+                        "-q:v", "3", small], check=True)
+        path = small
     mime = mimetypes.guess_type(path)[0] or "image/png"
     return f"data:{mime};base64," + base64.b64encode(open(path, "rb").read()).decode()
 
