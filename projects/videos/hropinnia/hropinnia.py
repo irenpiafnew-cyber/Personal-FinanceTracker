@@ -51,10 +51,13 @@ PREFIX = ("Pixar-style 3D animated comedy, vertical 9:16, cozy bedroom at night,
           "Slapstick timing, expressive faces, no text, no subtitles. ")
 PARTS = [
     ("part1", "Grandfather, eyes closed and fast asleep, snoring extremely loudly with his mouth wide open, curtains shaking, glass of water bouncing on the nightstand. Then close-up of grandmother lying awake, round wide-open eyes behind her glasses, mouth closed, only mildly annoyed and used to it, a sly thoughtful look as if planning something; the ginger cat covers its ears with its paws."),
-    ("part2", "Grandmother carefully pours a little water from the glass into grandfather's open mouth, he goes silent, she exhales with relief, lies back down, closes her eyes and smiles peacefully."),
-    ("part3", "Suddenly grandfather makes a huge loud gargling snore, cheeks puffing, water bubbling. Grandmother jumps out of bed in shock and runs out of the room, the ginger cat runs after her carrying a pillow in its mouth. The camera stays on the bed and never shows an empty bed: as they leave, slowly push in on the grandfather, who never wakes up. Final 3 seconds: close-up of the grandfather still fast asleep, eyes closed, smacking his lips happily with a blissful smile."),
+    ("part2", "Static locked-off camera, medium-wide shot of the bed, no zoom and no pan: the grandfather stays clearly visible in the center of the frame the whole time, eyes closed, fast asleep, snoring with his mouth wide open. The ginger cat wakes up and covers its ears with its paws. Grandmother sighs, gets a sly idea, takes the glass from the nightstand and carefully pours a little water from the glass into grandfather's open mouth, he goes silent, she exhales with relief, lies back down, closes her eyes and smiles peacefully."),
+    ("part3", "The grandfather stays in the center of the frame and in clear view. Suddenly grandfather makes a huge loud gargling snore, cheeks puffing, water bubbling. Grandmother jumps out of bed in shock and runs out of the room, the ginger cat runs after her carrying a pillow in its mouth. The camera never leaves the grandfather and never shows an empty bed: as they leave, slowly push in on the grandfather, who never wakes up. Final 3 seconds: close-up of the grandfather still fast asleep, eyes closed, smacking his lips happily with a blissful smile."),
 ]
-PART_SECONDS = 10
+PART_SECONDS = {"part1": 10, "part2": 12, "part3": 10}
+# Звідки стартує частина: за замовчуванням з останнього кадру попередньої.
+# part2 v2 стартує з кадру part1 на 7.8 с (видно всіх трьох), тому part1 у монтажі обрізаємо там само.
+PART_FROM = {"part2": ("part1", 7.8)}
 # (id, початок на таймлайні в с, тривалість, гучність, опис)
 SFX = [
     ("snore_build", 0.0, 10.0, 1.0, "loud cartoon snoring, getting louder and louder, comedic"),
@@ -72,6 +75,7 @@ SFX = [
 
 # Монтаж (розмічено покадрово після генерації). Частина 1: перші 3.6 с дід ще не спить — вирізаємо.
 TRIM = {"part1": 3.6}
+TRIM_END = {"part1": 7.8}
 
 # Врізки крупного плану діда (безкоштовно, монтажем): (з якої секунди фіналу, звідки взяти, тривалість).
 # Коли камера від'їжджає і дід на краю кадру, на мить показуємо його рот на весь екран.
@@ -224,7 +228,8 @@ def last_frame(video, dst):
 
 def stage_video(a):
     start = os.path.join(OUT, "start_frame.png")
-    rows = [(f"{pid}: {PART_SECONDS} с, без вбудованого звуку", M_I2V, PART_SECONDS * PRICE["i2v_per_s"]) for pid, _ in PARTS]
+    todo = [pid for pid, _ in PARTS if not os.path.exists(os.path.join(OUT, "parts", f"{pid}.mp4"))]
+    rows = [(f"{pid}: {PART_SECONDS[pid]} с, без вбудованого звуку", M_I2V, PART_SECONDS[pid] * PRICE["i2v_per_s"]) for pid in todo]
     if not os.path.exists(start):
         print("❌ немає output/start_frame.png — спершу етап start")
     if not plan(rows, a.yes) or not os.path.exists(start):
@@ -232,10 +237,15 @@ def stage_video(a):
     frame = start
     for pid, text in PARTS:
         dst = os.path.join(OUT, "parts", f"{pid}.mp4")
+        if pid in PART_FROM:
+            src_pid, t = PART_FROM[pid]
+            frame = os.path.join(OUT, "parts", f"{pid}_start.jpg")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", os.path.join(OUT, "parts", f"{src_pid}.mp4"),
+                            "-frames:v", "1", "-q:v", "2", frame], check=True)
         if os.path.exists(dst):
             print(f"↪︎ {pid} уже є — пропускаю (видали файл, щоб перегенерувати)")
         else:
-            res = run(M_I2V, {"prompt": PREFIX + text, "start_image_url": data_uri(frame), "duration": str(PART_SECONDS),
+            res = run(M_I2V, {"prompt": PREFIX + text, "start_image_url": data_uri(frame), "duration": str(PART_SECONDS[pid]),
                               "generate_audio": False}, f"video/{pid}")
             fetch(res["video"]["url"], dst)
         frame = last_frame(dst, os.path.join(OUT, "parts", f"{pid}_last.jpg"))
@@ -263,9 +273,9 @@ def stage_build(a):
     for i, (pid, p) in enumerate(parts):
         dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
                                    capture_output=True, text=True).stdout)
-        t0 = TRIM.get(pid, 0.0); total += dur - t0
+        t0 = TRIM.get(pid, 0.0); t1 = TRIM_END.get(pid, dur); total += t1 - t0
         ins += ["-i", p]
-        fc += (f"[{i}:v]trim=start={t0},setpts=PTS-STARTPTS,fps=30,"
+        fc += (f"[{i}:v]trim=start={t0}:end={t1},setpts=PTS-STARTPTS,fps=30,"
                f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[v{i}];")
     fc += "".join(f"[v{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=1:a=0[vb];"
     n = len(CUTINS)
