@@ -52,7 +52,7 @@ PREFIX = ("Pixar-style 3D animated comedy, vertical 9:16, cozy bedroom at night,
 PARTS = [
     ("part1", "Grandfather, eyes closed and fast asleep, snoring extremely loudly with his mouth wide open, curtains shaking, glass of water bouncing on the nightstand. Then close-up of grandmother lying awake, round wide-open eyes behind her glasses, mouth closed, only mildly annoyed and used to it, a sly thoughtful look as if planning something; the ginger cat covers its ears with its paws."),
     ("part2", "Grandmother carefully pours a little water from the glass into grandfather's open mouth, he goes silent, she exhales with relief, lies back down, closes her eyes and smiles peacefully."),
-    ("part3", "Suddenly grandfather makes a huge loud gargling snore, cheeks puffing, water bubbling. Grandmother jumps out of bed in shock and runs out of the room, the ginger cat runs after her carrying a pillow in its mouth. Grandfather keeps sleeping, smacking his lips happily."),
+    ("part3", "Suddenly grandfather makes a huge loud gargling snore, cheeks puffing, water bubbling. Grandmother jumps out of bed in shock and runs out of the room, the ginger cat runs after her carrying a pillow in its mouth. The camera stays on the bed and never shows an empty bed: as they leave, slowly push in on the grandfather, who never wakes up. Final 3 seconds: close-up of the grandfather still fast asleep, eyes closed, smacking his lips happily with a blissful smile."),
 ]
 PART_SECONDS = 10
 # (id, початок на таймлайні в с, тривалість, гучність, опис)
