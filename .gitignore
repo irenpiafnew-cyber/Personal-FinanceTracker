@@ -21,3 +21,6 @@ _check/
 projects/videos/clips/*/out/
 # Ключові кадри важкі (3–4 МБ PNG) — лишаються локально; у git лише gen/log.json і keyframes-preview.png
 projects/videos/clips/*/gen/*.png
+# «Хропіння»: результати fal.ai важкі й відтворюються скриптом; фото-референси — особисті
+projects/videos/hropinnia/output/
+projects/videos/hropinnia/photos/

@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""«Хропіння» — 30-секундний 3D-мультик 9:16 через fal.ai (Kling + ElevenLabs SFX).
+
+Кожен етап має два режими:
+  python3 hropinnia.py <етап>          — план і кошторис, НІЧОГО НЕ ВИТРАЧАЄ і не ходить у мережу
+  python3 hropinnia.py <етап> --yes    — платний запуск (лише після підтвердження Ірини)
+
+Етапи: refs → (вибір) → start → video → sfx → build (build безкоштовний, лише ffmpeg).
+  python3 hropinnia.py start --babcia 2 --did 1 --cat 4 [--yes]   — номери обраних референсів
+
+Ключ: змінна середовища FAL_KEY (ніколи не пишеться у файли й не виводиться).
+Моделі й ціни звірено з https://fal.ai/models/<id>/llms.txt (2026-12-06):
+  fal-ai/kling-image/o3/image-to-image   $0.028 за зображення (1K/2K), до 10 референсів, aspect_ratio
+  fal-ai/kling-image/o3/text-to-image    $0.028 за зображення
+  fal-ai/kling-video/v3/pro/image-to-video  $0.112/с без звуку, duration "3".."15", start_image_url
+  fal-ai/elevenlabs/sound-effects/v2     $0.002/с, duration_seconds 0.5–22
+Черга: POST https://queue.fal.run/<model> → status_url / response_url (docs: inference-api/queue).
+"""
+import argparse, base64, json, mimetypes, os, shutil, subprocess, sys, time, urllib.error, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "output")
+QUEUE = "https://queue.fal.run"
+M_I2I, M_T2I = "fal-ai/kling-image/o3/image-to-image", "fal-ai/kling-image/o3/text-to-image"
+M_I2V, M_SFX = "fal-ai/kling-video/v3/pro/image-to-video", "fal-ai/elevenlabs/sound-effects/v2"
+PRICE = {M_I2I: 0.028, M_T2I: 0.028, "i2v_per_s": 0.112, "sfx_per_s": 0.002}
+
+CHARS = {
+    "babcia": {"photo": "photos/babcia.jpg", "prompt": "3D animated character, Pixar-style clay look, stylish funny grandmother around 75, based on reference face: round soft face, green eyes, light freckles, full lips, long silver-blonde hair slicked back, signature black hexagonal oversized glasses with red-orange temples, affectionate teasing expression, sparkling eyes, dark brown blazer over leopard print blouse, full body, front view, neutral light background"},
+    "did": {"photo": "photos/did.jpg", "prompt": "3D animated character, Pixar-style clay look, funny skinny grandfather around 78, based on reference face: narrow long face, very big protruding ears (exaggerated, cartoonish), warm kind playful smile, smiling eyes with laugh wrinkles, one corner of the mouth slightly raised, thin dark-blue rectangular metal glasses, grey moustache and goatee, high receding hairline with grey hair combed back, cream chunky knit sweater, brown corduroy trousers, red socks, slippers, full body, front view, neutral light background"},
+    "cat": {"photo": None, "prompt": "3D animated fat fluffy ginger cat, Pixar-style, expressive judging eyes, full body, neutral light background"},
+}
+N_VARIANTS = 4
+START_PROMPT = ("Pixar-style 3D, cozy bedroom at night, warm dim bedside lamp, grandfather sleeping on his back in bed snoring, "
+                "grandmother lying next to him awake, fat ginger cat at the foot of the bed, vertical 9:16. "
+                "Grandmother looks exactly like @Image1, grandfather looks exactly like @Image2, the cat looks exactly like @Image3.")
+PREFIX = ("Pixar-style 3D animated comedy, vertical 9:16, cozy bedroom at night, warm dim lamp light, consistent characters: "
+          "skinny grandfather with very big ears, blue rectangular glasses, grey moustache and goatee; stylish grandmother with "
+          "silver-blonde hair and black hexagonal glasses with red-orange temples; fat ginger cat. Slapstick timing, expressive "
+          "faces, no text, no subtitles. ")
+PARTS = [
+    ("part1", "Grandfather snoring extremely loudly, curtains shaking, glass of water bouncing on the nightstand. Then close-up of grandmother lying awake, round wide-open eyes behind her glasses, mouth closed, annoyed; the ginger cat covers its ears with its paws."),
+    ("part2", "Grandmother carefully pours a little water from the glass into grandfather's open mouth, he goes silent, she exhales with relief, lies back down, closes her eyes and smiles peacefully."),
+    ("part3", "Suddenly grandfather makes a huge loud gargling snore, cheeks puffing, water bubbling. Grandmother jumps out of bed in shock and runs out of the room, the ginger cat runs after her carrying a pillow in its mouth. Grandfather keeps sleeping, smacking his lips happily."),
+]
+PART_SECONDS = 10
+# (id, початок на таймлайні в с, тривалість, гучність, опис)
+SFX = [
+    ("snore_build", 0.0, 10.0, 1.0, "loud cartoon snoring, getting louder and louder, comedic"),
+    ("water_pour", 10.5, 4.0, 0.9, "small amount of water pouring from a glass, close up"),
+    ("relieved_sigh", 15.0, 2.0, 0.9, "relieved exhale sigh of an elderly woman, cartoon"),
+    ("crickets", 13.0, 7.0, 0.45, "quiet night crickets chirping outside a window"),
+    ("gargle_snore", 20.0, 5.0, 1.0, "loud comedic gargling snore with water bubbling, cartoon"),
+    ("run_door", 25.0, 3.0, 0.9, "fast running footsteps on wooden floor then a door slamming, cartoon"),
+    ("lip_smack", 28.0, 2.0, 0.9, "happy sleepy lip smacking, cartoon"),
+]
+
+
+def key():
+    k = os.environ.get("FAL_KEY")
+    if not k:
+        sys.exit("❌ Немає змінної FAL_KEY. Задай її в налаштуваннях середовища і запусти етап знову.")
+    return k
+
+
+def http(method, url, body=None):
+    r = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None,
+                               headers={"Authorization": f"Key {key()}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(r, timeout=120) as resp:
+            return json.loads(resp.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        sys.exit(f"❌ fal {e.code} на {url.split('?')[0]}: {e.read().decode()[:500]}")
+
+
+def data_uri(path):
+    mime = mimetypes.guess_type(path)[0] or "image/png"
+    return f"data:{mime};base64," + base64.b64encode(open(path, "rb").read()).decode()
+
+
+def log(rec):
+    p = os.path.join(OUT, "log.json")
+    data = json.load(open(p)) if os.path.exists(p) else []
+    data.append(rec)
+    json.dump(data, open(p, "w"), ensure_ascii=False, indent=2)
+
+
+def run(model, args, tag):
+    """Черга fal: submit → опитування status_url → response_url. Запис у журнал ДО завантаження файлів."""
+    sub = http("POST", f"{QUEUE}/{model}", args)
+    rid, delay = sub["request_id"], 3
+    print(f"⏳ {tag}: {model} · request {rid}")
+    while True:
+        time.sleep(delay); delay = min(delay * 1.5, 20)
+        st = http("GET", sub["status_url"])
+        if st.get("status") == "COMPLETED":
+            break
+    res = http("GET", sub["response_url"])
+    log({"tag": tag, "model": model, "request_id": rid, "date": time.strftime("%Y-%m-%d %H:%M"),
+         "result": res if "error" in res or "detail" in res else {k: v for k, v in res.items() if k in ("images", "video", "audio", "seed")}})
+    if res.get("detail") or res.get("error"):
+        sys.exit(f"❌ {tag}: {res.get('detail') or res.get('error')} — НЕ перезапускаю автоматично")
+    return res
+
+
+def fetch(url, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    urllib.request.urlretrieve(url, dst)
+    print(f"✅ {os.path.relpath(dst, HERE)}")
+    return dst
+
+
+def plan(rows, go):
+    total = sum(r[2] for r in rows)
+    print("| Що | Модель | $ |\n|---|---|---|")
+    for what, model, usd in rows:
+        print(f"| {what} | `{model}` | {usd:.3f} |")
+    print(f"\nГенерацій: **{len(rows)}** · разом ≈ **${total:.2f}**")
+    if not go:
+        print("Це лише план — нічого не витрачено. Платний запуск: той самий виклик з --yes (після підтвердження).")
+    return go
+
+
+def stage_refs(a):
+    rows, missing = [], []
+    for name, c in CHARS.items():
+        model = M_I2I if c["photo"] else M_T2I
+        if c["photo"] and not os.path.exists(os.path.join(HERE, c["photo"])):
+            missing.append(c["photo"])
+        rows += [(f"{name} — варіант {i + 1}", model, PRICE[model]) for i in range(N_VARIANTS)]
+    for m in missing:
+        print(f"❌ немає фото-референсу {m}")
+    if not plan(rows, a.yes) or missing:
+        sys.exit(1 if missing and a.yes else 0)
+    for name, c in CHARS.items():
+        if c["photo"]:
+            args = {"prompt": "Based on the face in @Image1. " + c["prompt"], "image_urls": [data_uri(os.path.join(HERE, c["photo"]))],
+                    "num_images": N_VARIANTS, "aspect_ratio": "3:4", "resolution": "2K", "output_format": "png"}
+            res = run(M_I2I, args, f"refs/{name}")
+        else:
+            res = run(M_T2I, {"prompt": c["prompt"], "num_images": N_VARIANTS, "aspect_ratio": "3:4",
+                              "resolution": "2K", "output_format": "png"}, f"refs/{name}")
+        for i, img in enumerate(res["images"][:N_VARIANTS]):
+            fetch(img["url"], os.path.join(OUT, "refs", f"{name}_{i + 1}.png"))
+    print("\n🛑 Зупинка: обери по одному варіанту кожного героя (output/refs/), далі — етап start з --babcia N --did N --cat N.")
+
+
+def stage_start(a):
+    picks = {"babcia": a.babcia, "did": a.did, "cat": a.cat}
+    refs = {n: os.path.join(OUT, "refs", f"{n}_{v}.png") for n, v in picks.items() if v}
+    bad = [n for n in CHARS if n not in refs or not os.path.exists(refs[n])]
+    for n in bad:
+        print(f"❌ не обрано або немає файлу референсу для «{n}» (--{n} N, файл output/refs/{n}_N.png)")
+    if not plan([("стартовий кадр 9:16 з 3 референсами", M_I2I, PRICE[M_I2I])], a.yes) or bad:
+        sys.exit(1 if bad and a.yes else 0)
+    res = run(M_I2I, {"prompt": START_PROMPT, "image_urls": [data_uri(refs[n]) for n in ("babcia", "did", "cat")],
+                      "num_images": 1, "aspect_ratio": "9:16", "resolution": "2K", "output_format": "png"}, "start")
+    fetch(res["images"][0]["url"], os.path.join(OUT, "start_frame.png"))
+
+
+def last_frame(video, dst):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.15", "-i", video, "-update", "1", "-q:v", "2", dst], check=True)
+    return dst
+
+
+def stage_video(a):
+    start = os.path.join(OUT, "start_frame.png")
+    rows = [(f"{pid}: {PART_SECONDS} с, без вбудованого звуку", M_I2V, PART_SECONDS * PRICE["i2v_per_s"]) for pid, _ in PARTS]
+    if not os.path.exists(start):
+        print("❌ немає output/start_frame.png — спершу етап start")
+    if not plan(rows, a.yes) or not os.path.exists(start):
+        sys.exit(1 if a.yes and not os.path.exists(start) else 0)
+    frame = start
+    for pid, text in PARTS:
+        dst = os.path.join(OUT, "parts", f"{pid}.mp4")
+        if os.path.exists(dst):
+            print(f"↪︎ {pid} уже є — пропускаю (видали файл, щоб перегенерувати)")
+        else:
+            res = run(M_I2V, {"prompt": PREFIX + text, "start_image_url": data_uri(frame), "duration": str(PART_SECONDS),
+                              "generate_audio": False}, f"video/{pid}")
+            fetch(res["video"]["url"], dst)
+        frame = last_frame(dst, os.path.join(OUT, "parts", f"{pid}_last.jpg"))
+
+
+def stage_sfx(a):
+    rows = [(f"{sid} · {dur:g} с · з {t0:g} с", M_SFX, dur * PRICE["sfx_per_s"]) for sid, t0, dur, _, _ in SFX]
+    if not plan(rows, a.yes):
+        return
+    for sid, _, dur, _, text in SFX:
+        dst = os.path.join(OUT, "sfx", f"{sid}.mp3")
+        if os.path.exists(dst):
+            print(f"↪︎ {sid} уже є"); continue
+        res = run(M_SFX, {"text": text, "duration_seconds": dur, "prompt_influence": 0.5, "output_format": "mp3_44100_192"}, f"sfx/{sid}")
+        fetch(res["audio"]["url"], dst)
+
+
+def stage_build(a):
+    parts = [os.path.join(OUT, "parts", f"{pid}.mp4") for pid, _ in PARTS]
+    sfx = [(os.path.join(OUT, "sfx", f"{sid}.mp3"), t0, vol) for sid, t0, _, vol, _ in SFX]
+    miss = [p for p in parts + [s[0] for s in sfx] if not os.path.exists(p)]
+    if miss:
+        sys.exit("❌ бракує файлів:\n  " + "\n  ".join(os.path.relpath(m, HERE) for m in miss))
+    ins, fc = [], ""
+    for i, p in enumerate(parts):
+        ins += ["-i", p]
+        fc += f"[{i}:v]fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[v{i}];"
+    fc += "".join(f"[v{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=1:a=0[v];"
+    for j, (p, t0, vol) in enumerate(sfx):
+        k = len(parts) + j
+        ins += ["-i", p]
+        fc += f"[{k}:a]aresample=48000,volume={vol},adelay={int(t0 * 1000)}:all=1[a{j}];"
+    fc += "".join(f"[a{j}]" for j in range(len(sfx))) + f"amix=inputs={len(sfx)}:normalize=0:duration=longest,"
+    fc += f"atrim=0:{len(parts) * PART_SECONDS},afade=t=out:st={len(parts) * PART_SECONDS - 0.8}:d=0.8,loudnorm=I=-14:TP=-1.5:LRA=11[a]"
+    dst = os.path.join(OUT, "hropinnia_final.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+                    "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                    "-ar", "48000", "-shortest", "-movflags", "+faststart", dst], check=True)
+    pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name,width,height",
+                                    "-of", "json", dst], capture_output=True, text=True).stdout)
+    dur = float(pr["format"]["duration"])
+    print(f"✅ {os.path.relpath(dst, HERE)} · {dur:.2f} с · " + ", ".join(
+        f"{s['codec_name']}" + (f" {s['width']}x{s['height']}" if 'width' in s else "") for s in pr["streams"]))
+    print("⚠️ тривалість не ~30 с!" if abs(dur - 30) > 1 else "Тривалість ок (≈30 с).")
+    print("\nУсі файли в output/:")
+    for root, _, files in sorted(os.walk(OUT)):
+        for f in sorted(files):
+            print("  " + os.path.relpath(os.path.join(root, f), HERE))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("stage", choices=["refs", "start", "video", "sfx", "build"])
+    ap.add_argument("--yes", action="store_true", help="платний запуск (після підтвердження)")
+    for n in CHARS:
+        ap.add_argument(f"--{n}", type=int, choices=range(1, N_VARIANTS + 1), help=f"обраний варіант «{n}»")
+    a = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+    if not shutil.which("ffmpeg"):
+        sys.exit("❌ потрібен ffmpeg")
+    {"refs": stage_refs, "start": stage_start, "video": stage_video, "sfx": stage_sfx, "build": stage_build}[a.stage](a)
+
+
+if __name__ == "__main__":
+    main()
