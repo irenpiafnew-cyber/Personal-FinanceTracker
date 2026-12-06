@@ -5,7 +5,7 @@
   python3 posylka.py board                          # дошки з таймкодами з готових кадрів
 Без --yes лише план і ціна. Запити відправляються разом, ID одразу на диск (output/pending.json).
 """
-import json, os, subprocess, sys, time
+import hashlib, json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "hropinnia"))
 import hropinnia as H  # noqa: E402
@@ -97,9 +97,12 @@ MASTERS = {
                 "embroidered towel, warm lamp. The grandmother stands at the table packing an open cardboard box, the grandfather stands next "
                 "to her holding a jar, the ginger cat sits on a chair watching. On the table: jars of jam and pickles, frozen dumplings, "
                 "knitted wool socks, tangerines, a fir branch."),
-    "post": (("babcia", "did"), POST + "wide shot of a small old-fashioned post office with a wooden counter, big parcel scales with a round dial and "
-             "a conveyor belt behind the counter. The grandmother and the grandfather stand proudly next to a GIGANTIC brown cardboard parcel "
-             "wrapped in tape, twice as tall as them, almost touching the ceiling, on a hand truck. A young female clerk behind the counter."),
+    "post": (("babcia", "did"), POST + "wide shot of a small old-fashioned post office with a wooden counter and big parcel scales with a round dial. "
+             "ABSURDLY GIGANTIC brown cardboard parcel wrapped in tape, like a wardrobe: it fills half of the room, FOUR times taller than the "
+             "grandparents, squashed against the ceiling and bending the ceiling lamp. The tiny grandmother and the tiny grandfather push it on a "
+             "small hand truck from behind, proud and smiling. Behind the counter: a YOUNG post office clerk, a girl about 22 with straight black hair "
+             "in a ponytail, no glasses, blue uniform shirt — she does NOT look like the grandmother — stares up at the parcel with her mouth open. "
+             "The only elderly woman in the frame is the grandmother. Cartoon exaggeration of scale."),
     "flat": (("daughter",), FLAT + "wide shot: small modern apartment, a table with a laptop and takeaway coffee, a big window with rain and city "
              "lights, a sofa with a grey blanket. The young woman stands in the middle of the room in her beige coat, tired, alone."),
 }
@@ -118,7 +121,8 @@ def masters(go):
     jobs = []
     for n in todo:
         cast, scene = MASTERS[n]
-        jobs.append((f"master_{n}", {"prompt": STYLE + cast_prompt(cast) + scene, "image_urls": [H.data_uri(files[c]) for c in cast],
+        tag = f"master_{n}_" + hashlib.md5(scene.encode()).hexdigest()[:6]  # новий промпт = новий запит, не старий результат
+        jobs.append((tag, {"prompt": STYLE + cast_prompt(cast) + scene, "image_urls": [H.data_uri(files[c]) for c in cast],
                                      "num_images": 2, "aspect_ratio": "9:16", "resolution": "2K", "output_format": "png"},
                      master_path(n)))
     submit_all(jobs, os.path.join(OUT, "pending.json"))
