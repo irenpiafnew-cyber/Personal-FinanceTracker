@@ -21,48 +21,62 @@ DAUGHTER_PROMPT = ("3D animated character, Pixar-style clay look, character shee
                    "with long chestnut-brown hair in a loose ponytail, tired but kind eyes, beige trench coat over a cream knitted sweater, "
                    "dark jeans, ankle boots, carrying a shoulder bag. Warm, relatable, slightly tired city look.")
 
-STYLE = ("Pixar-style 3D animated film still, vertical 9:16, expressive faces, cinematic warm lighting, no text, no letters. "
-         "Grandmother has exactly the face of @Image1: grey hair in a low bun, black hexagonal glasses with red-orange temples, freckles, "
-         "lilac house dress with an apron and a cardigan. Grandfather has exactly the face of @Image2: skinny, bald with wispy white hair, "
-         "very big ears, blue rectangular glasses, white moustache and goatee, cream knitted sweater and brown trousers. "
-         "The cat is exactly @Image3: fat fluffy ginger cat. The daughter is exactly @Image4. ")
+STYLE = ("Pixar-style 3D animated film still, vertical 9:16, expressive faces, cinematic warm lighting, no text, no letters, "
+         "exaggerated cartoon comedy. ")
+LOOK = {  # одяг задаємо словами: з фото беремо лише обличчя
+    "babcia": "the grandmother has exactly the face of @Image{n}: grey hair in a low bun, black hexagonal glasses with red-orange temples, freckles, wearing a plain lilac house dress, a flowered apron and a knitted cardigan",
+    "did": "the grandfather has exactly the face of @Image{n}: skinny, bald with wispy white hair, very big ears, blue rectangular glasses, white moustache and goatee, cream knitted sweater and brown trousers",
+    "cat": "the cat is exactly @Image{n}: fat fluffy ginger cat",
+    "daughter": "the young woman is exactly @Image{n}",
+}
+NAMES = {"babcia": "the grandmother", "did": "the grandfather", "cat": "the ginger cat", "daughter": "the young woman (the daughter)"}
+CAST_A = ("babcia", "did", "cat")
+
+
+def cast_prompt(cast):
+    who = ", ".join(NAMES[c] for c in cast)
+    looks = "; ".join(LOOK[c].format(n=k + 1) for k, c in enumerate(cast))
+    return (f"ONLY these characters are in the frame: {who}. Nobody else, no other family members"
+            f"{' except the clerk described' if False else ''}. {looks}. ")
+
+
 HOME = "cozy old kitchen in the evening, warm lamp light, "
 POST = "small busy post office with a counter and parcel scales, daylight, "
 FLAT = "small modern rented apartment in a foreign city at night, rain on the big window, city lights outside, "
 
 # (секунда, підпис, сцена)
 SHOTS = [
-    (0.0, "Банка в дідовій шкарпетці", HOME + "extreme close-up of the grandmother's hands pushing a jar of jam wrapped in a man's wool sock into a cardboard box"),
-    (1.5, "Гора гостинців, коробка повна", HOME + "wide shot: the table piled high with jars of jam and pickles, frozen dumplings, knitted socks, tangerines and a fir branch; the grandmother packs a full cardboard box, the grandfather watches, the ginger cat on a chair"),
-    (3.0, "«Ще одну банку!»", HOME + "the grandfather brings one more jar with a 'seriously?' face, the grandmother firmly squeezes it into the overfull box"),
-    (4.5, "Фото їх двох зверху", HOME + "close-up: the grandmother gently places a small framed photo of herself and the grandfather on top of the parcel and strokes it with a finger, quiet tender sad smile"),
-    (6.0, "Дід сідає на коробку", HOME + "the grandfather sits on the overfull box to close it, the lid springs up and bounces him in the air, comedic, the grandmother laughs"),
-    (8.0, "Скотч — дід приклеївся, кіт пірнає", HOME + "the grandfather wraps the box with packing tape and accidentally tapes his own sleeve to it; the ginger cat sneaks into a gap of the box, only its tail visible; the grandmother rolls her eyes"),
-    (10.0, "Коробка вища за них", POST + "the grandmother and the grandfather push a hand truck with a gigantic cardboard parcel taller than them through the post office door, proud"),
-    (11.5, "Працівниця пошти: окуляри сповзають", POST + "close-up of a young post office clerk behind the counter slowly looking up at the gigantic parcel, her glasses sliding down her nose, shocked"),
-    (13.0, "Ваги зашкалюють", POST + "the gigantic parcel on the post office scales, the needle spins past the maximum, the scales bend and creak, cartoon exaggeration"),
-    (15.0, "Заначка з хустинки", POST + "the grandfather shakes an empty wallet helplessly while the grandmother proudly pulls a roll of banknotes out of a knotted handkerchief and slaps it on the counter"),
-    (16.5, "Коробка їде, вони махають", POST + "the gigantic parcel rides away on a conveyor belt, the grandmother waves goodbye to it, the grandfather hugs her shoulders; the box wiggles slightly"),
-    (18.0, "Донька сама в чужому місті", FLAT + "the daughter comes home from work, wet from the rain, tired and alone, takeaway coffee and a laptop on the table"),
-    (20.0, "Коробка під дверима", FLAT + "the gigantic cardboard parcel stands in the middle of the small apartment, the daughter cuts the tape open with keys, surprised"),
-    (22.0, "Тепле світло і банка в татовій шкарпетці", FLAT + "warm golden glow pours out of the opened box onto the daughter's face; she pulls out a jar of jam wrapped in a man's wool sock and laughs"),
-    (24.0, "Фото батьків — сльози", FLAT + "close-up: the daughter holds the small framed photo of her elderly parents, her smile trembling, eyes full of tears, presses the photo to her heart"),
-    (26.0, "Мамині шкарпетки — чужа квартира стала домом", FLAT + "the daughter in hand-knitted wool socks sits wrapped in a blanket on the floor next to the open box, hugging a jar, surrounded by tangerines and a fir branch, a candle glowing, cozy"),
-    (28.0, "Кіт з вареником підморгує", FLAT + "the fat ginger cat pops out of the parcel with a dumpling in its mouth and winks at the camera; the daughter laughs through tears"),
+    (0.0, "Банка в дідовій шкарпетці", ("babcia",), HOME + "extreme close-up of the grandmother's hands pushing a jar of jam wrapped in a man's wool sock into a cardboard box"),
+    (1.5, "Гора гостинців, коробка повна", CAST_A, HOME + "wide shot: the table piled high with jars of jam and pickles, frozen dumplings, knitted socks, tangerines and a fir branch; the grandmother packs a full cardboard box, the grandfather watches, the ginger cat on a chair"),
+    (3.0, "«Ще одну банку!»", CAST_A, HOME + "the grandfather brings one more jar with a 'seriously?' face, the grandmother firmly squeezes it into the overfull box"),
+    (4.5, "Фото їх двох зверху", CAST_A, HOME + "close-up: the grandmother gently places a small framed photo of herself and the grandfather on top of the parcel and strokes it with a finger, quiet tender sad smile"),
+    (6.0, "Дід сідає на коробку", CAST_A, HOME + "the grandfather sits on the overfull box to close it, the lid springs up and bounces him in the air, comedic, the grandmother laughs"),
+    (8.0, "Скотч — дід приклеївся, кіт пірнає", CAST_A, HOME + "the grandfather wraps the box with packing tape and accidentally tapes his own sleeve to it; the ginger cat sneaks into a gap of the box, only its tail visible; the grandmother rolls her eyes"),
+    (10.0, "Коробка вища за них", ("babcia", "did"), POST + "the grandmother and the grandfather push a hand truck with a gigantic cardboard parcel twice as tall as them, almost touching the ceiling through the post office door, proud"),
+    (11.5, "Працівниця пошти: окуляри сповзають", (), POST + "close-up of a young post office clerk (the only person in the frame) behind the counter slowly looking up at the gigantic parcel, her glasses sliding down her nose, shocked"),
+    (13.0, "Ваги зашкалюють", ("babcia", "did"), POST + "the gigantic parcel on the post office scales, the needle spins past the maximum, the scales bend and creak; the grandmother and the grandfather stand proudly next to it, cartoon exaggeration"),
+    (15.0, "Заначка з хустинки", ("babcia", "did"), POST + "the grandfather shakes an empty wallet helplessly while the grandmother proudly pulls a roll of banknotes out of a knotted handkerchief and slaps it on the counter"),
+    (16.5, "Коробка їде, вони махають", ("babcia", "did"), POST + "the gigantic parcel rides away on a conveyor belt, the grandmother waves goodbye to it, the grandfather hugs her shoulders; the box wiggles slightly"),
+    (18.0, "Донька сама в чужому місті", ("daughter",), FLAT + "the daughter comes home from work, wet from the rain, tired and alone, takeaway coffee and a laptop on the table"),
+    (20.0, "Коробка під дверима", ("daughter",), FLAT + "the same gigantic cardboard parcel, almost touching the ceiling, stands in the middle of the small apartment, the daughter cuts the tape open with keys, surprised"),
+    (22.0, "Тепле світло і банка в татовій шкарпетці", ("daughter",), FLAT + "warm golden glow pours out of the opened box onto her face; the young woman pulls out a jar of jam wrapped in a man's wool sock and laughs"),
+    (24.0, "Фото батьків — сльози", ("daughter",), FLAT + "close-up: the daughter holds the small framed photo of her elderly parents, her smile trembling, eyes full of tears, presses the photo to her heart"),
+    (26.0, "Мамині шкарпетки — чужа квартира стала домом", ("daughter",), FLAT + "the daughter in hand-knitted wool socks sits wrapped in a blanket on the floor next to the open box, hugging a jar, surrounded by tangerines and a fir branch, a candle glowing, cozy"),
+    (28.0, "Кіт з вареником підморгує", ("daughter", "cat"), FLAT + "the fat ginger cat pops out of the parcel with a dumpling in its mouth and winks at the camera; the daughter laughs through tears"),
 ]
 
 
 def submit_all(jobs, pend_f):
-    """jobs: [(tag, args, dst)] — відправити все, ID на диск, потім забрати результати."""
+    """jobs: [(tag, args, dst[, model])] — відправити все, ID на диск, потім забрати результати."""
     pend = json.load(open(pend_f)) if os.path.exists(pend_f) else {}
-    for tag, args, _ in jobs:
+    for tag, args, _, *m in jobs:
         if tag in pend:
             continue
-        sub = H.http("POST", f"{H.QUEUE}/{H.M_I2I}", args)
+        sub = H.http("POST", f"{H.QUEUE}/{m[0] if m else H.M_I2I}", args)
         pend[tag] = {k: sub[k] for k in ("request_id", "status_url", "response_url")}
         json.dump(pend, open(pend_f, "w"), indent=2)
         print(f"⏳ {tag} · {sub['request_id']}", flush=True)
-    left = {tag: dst for tag, _, dst in jobs}
+    left = {j[0]: j[2] for j in jobs}
     while left:
         time.sleep(5)
         for tag in list(left):
@@ -94,19 +108,27 @@ def frames(go):
     todo = [i for i in range(len(SHOTS)) if not os.path.exists(frame_path(i))]
     if not os.path.exists(DAUGHTER):
         sys.exit("❌ немає output/refs/daughter.png — спершу обери картку доньки")
-    if not H.plan([(f"{SHOTS[i][0]:g} с · {SHOTS[i][1]}", H.M_I2I, H.PRICE[H.M_I2I]) for i in todo], go) or not todo:
+    if not H.plan([(f"{SHOTS[i][0]:g} с · {SHOTS[i][1]}", H.M_I2I if SHOTS[i][2] else H.M_T2I, H.PRICE[H.M_I2I]) for i in todo], go) or not todo:
         return
     os.makedirs(os.path.join(OUT, "storyboard"), exist_ok=True)
-    refs = [H.data_uri(p) for p in (BABCIA, DID, CAT, DAUGHTER)]
-    jobs = [(f"frame{i + 1:02d}", {"prompt": STYLE + SHOTS[i][2], "image_urls": refs, "num_images": 1, "aspect_ratio": "9:16",
-                                   "resolution": "1K", "output_format": "png"}, frame_path(i)) for i in todo]
+    files = {"babcia": BABCIA, "did": DID, "cat": CAT, "daughter": DAUGHTER}
+    uri = {k: H.data_uri(v) for k, v in files.items()}
+    jobs = []
+    for i in todo:
+        t, cap, cast, scene = SHOTS[i]
+        args = {"prompt": STYLE + (cast_prompt(cast) if cast else "") + scene, "num_images": 1, "aspect_ratio": "9:16",
+                "resolution": "1K", "output_format": "png"}
+        if cast:
+            args["image_urls"] = [uri[c] for c in cast]
+        model = H.M_I2I if cast else H.M_T2I
+        jobs.append((f"v2_frame{i + 1:02d}", args, frame_path(i), model))
     submit_all(jobs, os.path.join(OUT, "pending.json"))
 
 
 def board():
     font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     tiles = []
-    for i, (t, cap, _) in enumerate(SHOTS):
+    for i, (t, cap, *_) in enumerate(SHOTS):
         if not os.path.exists(frame_path(i)):
             continue
         end = SHOTS[i + 1][0] if i + 1 < len(SHOTS) else 30.0
@@ -114,7 +136,7 @@ def board():
         cap = cap.replace(":", "\\:").replace("'", "’")
         vf = (f"scale=432:768,pad=432:880:0:0:color=0x1d1a17,"
               f"drawtext=fontfile={font}:text='{t:g}–{end:g} с':x=12:y=12:fontsize=26:fontcolor=white:box=1:boxcolor=0xE4572E@0.9:boxborderw=8,"
-              f"drawtext=fontfile={font}:text='{cap}':x=12:y=790:fontsize=19:fontcolor=white")
+              f"drawtext=fontfile={font}:text='{cap}':x=12:y=790:fontsize=17:fontcolor=white")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", frame_path(i), "-vf", vf, "-q:v", "3", dst], check=True)
         tiles.append(dst)
     groups = [tiles[:6], tiles[6:11], tiles[11:]]  # А пакування, Б пошта, В донька
