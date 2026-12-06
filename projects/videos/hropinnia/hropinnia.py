@@ -64,6 +64,10 @@ SFX = [
     ("gargle_snore", 20.0, 5.0, 1.0, "loud comedic gargling snore with water bubbling, cartoon"),
     ("run_door", 25.0, 3.0, 0.9, "fast running footsteps on wooden floor then a door slamming, cartoon"),
     ("lip_smack", 28.0, 2.0, 0.9, "happy sleepy lip smacking, cartoon"),
+    # доповнення після розмітки 16–19 с: у кота й бабці свій голос, виразні кроки
+    ("cat_yowl", 16.85, 1.0, 1.0, "startled cartoon cat screech, short frightened yowl"),
+    ("grandma_gasp", 18.05, 0.8, 1.0, "elderly woman shocked short gasp, cartoon"),
+    ("running_steps", 19.0, 2.0, 1.0, "fast comedic running footsteps in slippers on wooden floor, cartoon"),
 ]
 
 # Монтаж (розмічено покадрово після генерації). Частина 1: перші 3.6 с дід ще не спить — вирізаємо.
@@ -76,8 +80,11 @@ MIX = [
     ("water_pour", 10.25, 0.0, 2.4, 0.9),    # бабця ллє воду в рот (part2 3.8–5.8)
     ("crickets", 12.3, 0.0, 4.2, 0.4),       # тиша — лише цвіркуни
     ("relieved_sigh", 12.9, 0.0, 1.5, 1.0),  # бабця видихає з полегшенням (part2 6.5)
-    ("gargle_snore", 16.48, 0.0, 2.3, 1.0),  # дід булькає (part3 0–2)
-    ("run_door", 18.9, 0.0, 3.0, 1.0),       # бабця вистрибує й тікає, кіт з подушкою, двері
+    ("gargle_snore", 16.25, 0.0, 2.8, 1.0),  # дід булькає ПЕРШИМ (до реакції кота) і до 19.0 — коли видно його відкритий рот
+    ("cat_yowl", 16.85, 0.0, 1.0, 0.8),      # кіт підстрибує й верещить (лапи вгору)
+    ("grandma_gasp", 18.05, 0.0, 0.8, 1.0),  # бабця прокидається в шоці
+    ("running_steps", 19.0, 0.0, 2.0, 0.9),  # бабця вистрибує й тікає, кіт біжить з подушкою
+    ("run_door", 20.7, 1.45, 0.6, 0.9),      # грюкнули двері (лише «двері» з файлу)
     ("crickets", 21.3, 0.0, 5.2, 0.3),       # знову тихо
     ("lip_smack", 22.0, 0.0, 2.0, 1.0),      # крупний план: щоки, плямкання (part3 5.5)
     ("lip_smack", 24.2, 0.0, 2.0, 0.9),      # щаслива усмішка
