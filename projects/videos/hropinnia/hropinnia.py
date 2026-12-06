@@ -9,7 +9,7 @@
   python3 hropinnia.py start --babcia 2 --did 1 --cat 4 [--yes]   — номери обраних референсів
 
 Ключ: змінна середовища FAL_KEY (ніколи не пишеться у файли й не виводиться).
-Моделі й ціни звірено з https://fal.ai/models/<id>/llms.txt (2026-12-06):
+Референси: карти героїв від Ірини (output/refs/*_sheet.png) → кропи *_1.png (повний зріст) і *_face.png.\nМоделі й ціни звірено з https://fal.ai/models/<id>/llms.txt (2026-12-06):
   fal-ai/kling-image/o3/image-to-image   $0.028 за зображення (1K/2K), до 10 референсів, aspect_ratio
   fal-ai/kling-image/o3/text-to-image    $0.028 за зображення
   fal-ai/kling-video/v3/pro/image-to-video  $0.112/с без звуку, duration "3".."15", start_image_url
@@ -33,11 +33,12 @@ CHARS = {
 N_VARIANTS = 4
 START_PROMPT = ("Pixar-style 3D, cozy bedroom at night, warm dim bedside lamp, grandfather sleeping on his back in bed snoring, "
                 "grandmother lying next to him awake, fat ginger cat at the foot of the bed, vertical 9:16. "
-                "Grandmother looks exactly like @Image1, grandfather looks exactly like @Image2, the cat looks exactly like @Image3.")
+                "The grandmother is exactly the character from @Image1 (face as in @Image2), in a nightgown, no frying pan; "
+                "the grandfather is exactly the character from @Image3 (face as in @Image4), in pyjamas; the cat is exactly @Image5.")
 PREFIX = ("Pixar-style 3D animated comedy, vertical 9:16, cozy bedroom at night, warm dim lamp light, consistent characters: "
-          "skinny grandfather with very big ears, blue rectangular glasses, grey moustache and goatee; stylish grandmother with "
-          "silver-blonde hair and black hexagonal glasses with red-orange temples; fat ginger cat. Slapstick timing, expressive "
-          "faces, no text, no subtitles. ")
+          "skinny bald grandfather with wispy white hair, very big ears, blue rectangular glasses, white moustache and goatee; "
+          "freckled grandmother with grey hair in a low bun and black hexagonal glasses with red-orange temples; fluffy fat ginger cat. "
+          "Slapstick timing, expressive faces, no text, no subtitles. ")
 PARTS = [
     ("part1", "Grandfather snoring extremely loudly, curtains shaking, glass of water bouncing on the nightstand. Then close-up of grandmother lying awake, round wide-open eyes behind her glasses, mouth closed, annoyed; the ginger cat covers its ears with its paws."),
     ("part2", "Grandmother carefully pours a little water from the glass into grandfather's open mouth, he goes silent, she exhales with relief, lies back down, closes her eyes and smiles peacefully."),
@@ -148,12 +149,14 @@ def stage_refs(a):
 def stage_start(a):
     picks = {"babcia": a.babcia, "did": a.did, "cat": a.cat}
     refs = {n: os.path.join(OUT, "refs", f"{n}_{v}.png") for n, v in picks.items() if v}
+    faces = {n: os.path.join(OUT, "refs", f"{n}_face.png") for n in ("babcia", "did")}
     bad = [n for n in CHARS if n not in refs or not os.path.exists(refs[n])]
     for n in bad:
         print(f"❌ не обрано або немає файлу референсу для «{n}» (--{n} N, файл output/refs/{n}_N.png)")
     if not plan([("стартовий кадр 9:16 з 3 референсами", M_I2I, PRICE[M_I2I])], a.yes) or bad:
         sys.exit(1 if bad and a.yes else 0)
-    res = run(M_I2I, {"prompt": START_PROMPT, "image_urls": [data_uri(refs[n]) for n in ("babcia", "did", "cat")],
+    res = run(M_I2I, {"prompt": START_PROMPT, "image_urls": [data_uri(p) for p in (refs["babcia"], faces["babcia"], refs["did"], faces["did"], refs["cat"])
+                                                     if os.path.exists(p)],
                       "num_images": 1, "aspect_ratio": "9:16", "resolution": "2K", "output_format": "png"}, "start")
     fetch(res["images"][0]["url"], os.path.join(OUT, "start_frame.png"))
 
