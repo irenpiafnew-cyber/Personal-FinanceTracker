@@ -31,16 +31,19 @@ CHARS = {
     "cat": {"photo": None, "prompt": "3D animated fat fluffy ginger cat, Pixar-style, expressive judging eyes, full body, neutral light background"},
 }
 N_VARIANTS = 4
-START_PROMPT = ("Pixar-style 3D, cozy bedroom at night, warm dim bedside lamp, grandfather sleeping on his back in bed snoring, "
-                "grandmother lying next to him awake, fat ginger cat at the foot of the bed, vertical 9:16. "
-                "The grandmother is exactly the character from @Image1 (face as in @Image2), in a nightgown, no frying pan; "
+START_PROMPT = ("Pixar-style 3D, cozy bedroom at night, warm dim bedside lamp, vertical 9:16. Grandfather sleeping on his back "
+                "in bed, mouth open, snoring. Grandmother lying next to him in the same bed, her head on the pillow, tucked under "
+                "the blanket up to her chest, eyes wide open looking up at the ceiling, only mildly annoyed: a resigned, used-to-it "
+                "expression with one eyebrow raised and a slight sly smirk, as if she is quietly thinking up a clever plan. "
+                "Fat ginger cat curled up asleep on the blanket at the foot of the bed. "
+                "The grandmother is exactly the character from @Image1 (face as in @Image2), in pyjamas, no frying pan; "
                 "the grandfather is exactly the character from @Image3 (face as in @Image4), in pyjamas; the cat is exactly @Image5.")
 PREFIX = ("Pixar-style 3D animated comedy, vertical 9:16, cozy bedroom at night, warm dim lamp light, consistent characters: "
           "skinny bald grandfather with wispy white hair, very big ears, blue rectangular glasses, white moustache and goatee; "
           "freckled grandmother with grey hair in a low bun and black hexagonal glasses with red-orange temples; fluffy fat ginger cat. "
           "Slapstick timing, expressive faces, no text, no subtitles. ")
 PARTS = [
-    ("part1", "Grandfather snoring extremely loudly, curtains shaking, glass of water bouncing on the nightstand. Then close-up of grandmother lying awake, round wide-open eyes behind her glasses, mouth closed, annoyed; the ginger cat covers its ears with its paws."),
+    ("part1", "Grandfather snoring extremely loudly, curtains shaking, glass of water bouncing on the nightstand. Then close-up of grandmother lying awake, round wide-open eyes behind her glasses, mouth closed, only mildly annoyed and used to it, a sly thoughtful look as if planning something; the ginger cat covers its ears with its paws."),
     ("part2", "Grandmother carefully pours a little water from the glass into grandfather's open mouth, he goes silent, she exhales with relief, lies back down, closes her eyes and smiles peacefully."),
     ("part3", "Suddenly grandfather makes a huge loud gargling snore, cheeks puffing, water bubbling. Grandmother jumps out of bed in shock and runs out of the room, the ginger cat runs after her carrying a pillow in its mouth. Grandfather keeps sleeping, smacking his lips happily."),
 ]
