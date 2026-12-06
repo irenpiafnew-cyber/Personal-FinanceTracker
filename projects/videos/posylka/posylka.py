@@ -91,6 +91,39 @@ def submit_all(jobs, pend_f):
                 H.fetch(im["url"], dst if len(imgs) == 1 else dst.replace(".png", f"_{k + 1}.png"))
 
 
+# Еталонні кадри локацій: від них генеруються всі кадри локації (той самий одяг, меблі, світло) і стартові кадри відео
+MASTERS = {
+    "kitchen": (CAST_A, HOME + "wide establishing shot of a cozy old Ukrainian village kitchen: wooden table by the window, shelves with jars, "
+                "embroidered towel, warm lamp. The grandmother stands at the table packing an open cardboard box, the grandfather stands next "
+                "to her holding a jar, the ginger cat sits on a chair watching. On the table: jars of jam and pickles, frozen dumplings, "
+                "knitted wool socks, tangerines, a fir branch."),
+    "post": (("babcia", "did"), POST + "wide shot of a small old-fashioned post office with a wooden counter, big parcel scales with a round dial and "
+             "a conveyor belt behind the counter. The grandmother and the grandfather stand proudly next to a GIGANTIC brown cardboard parcel "
+             "wrapped in tape, twice as tall as them, almost touching the ceiling, on a hand truck. A young female clerk behind the counter."),
+    "flat": (("daughter",), FLAT + "wide shot: small modern apartment, a table with a laptop and takeaway coffee, a big window with rain and city "
+             "lights, a sofa with a grey blanket. The young woman stands in the middle of the room in her beige coat, tired, alone."),
+}
+
+
+def master_path(name, k=None):
+    return os.path.join(OUT, "masters", f"{name}{'' if k is None else f'_{k}'}.png")
+
+
+def masters(go):
+    todo = [n for n in MASTERS if not os.path.exists(master_path(n, 1))]
+    if not H.plan([(f"еталон «{n}» — 2 варіанти", H.M_I2I, 2 * H.PRICE[H.M_I2I]) for n in todo], go) or not todo:
+        return
+    os.makedirs(os.path.join(OUT, "masters"), exist_ok=True)
+    files = {"babcia": BABCIA, "did": DID, "cat": CAT, "daughter": DAUGHTER}
+    jobs = []
+    for n in todo:
+        cast, scene = MASTERS[n]
+        jobs.append((f"master_{n}", {"prompt": STYLE + cast_prompt(cast) + scene, "image_urls": [H.data_uri(files[c]) for c in cast],
+                                     "num_images": 2, "aspect_ratio": "9:16", "resolution": "2K", "output_format": "png"},
+                     master_path(n)))
+    submit_all(jobs, os.path.join(OUT, "pending.json"))
+
+
 def frame_path(i):
     return os.path.join(OUT, "storyboard", f"{i + 1:02d}_{SHOTS[i][0]:04.1f}.png")
 
@@ -157,9 +190,9 @@ if __name__ == "__main__":
     go = "--yes" in sys.argv
     if stage == "board":
         board()
-    elif stage in ("daughter", "frames"):
+    elif stage in ("daughter", "frames", "masters"):
         H.key()
-        {"daughter": daughter, "frames": frames}[stage](go)
+        {"daughter": daughter, "frames": frames, "masters": masters}[stage](go)
         if stage == "frames" and go:
             board()
     else:
