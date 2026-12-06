@@ -31,13 +31,14 @@ CHARS = {
     "cat": {"photo": None, "prompt": "3D animated fat fluffy ginger cat, Pixar-style, expressive judging eyes, full body, neutral light background"},
 }
 N_VARIANTS = 4
-START_PROMPT = ("Pixar-style 3D, cozy bedroom at night, warm dim bedside lamp, vertical 9:16. Grandfather sleeping on his back "
-                "in bed, mouth open, snoring. Grandmother lying next to him in the same bed, her head on the pillow, tucked under "
-                "the blanket up to her chest, eyes wide open looking up at the ceiling, only mildly annoyed: a resigned, used-to-it "
-                "expression with one eyebrow raised and a slight sly smirk, as if she is quietly thinking up a clever plan. "
-                "Fat ginger cat curled up asleep on the blanket at the foot of the bed. "
-                "The grandmother is exactly the character from @Image1 (face as in @Image2), in pyjamas, no frying pan; "
-                "the grandfather is exactly the character from @Image3 (face as in @Image4), in pyjamas; the cat is exactly @Image5.")
+START_PROMPT = ("Pixar-style 3D, cozy bedroom at night, warm dim bedside lamp, vertical 9:16. Both are wearing pyjamas. "
+                "Grandfather lies on his back in bed, deeply asleep: eyes firmly CLOSED, mouth WIDE OPEN, loudly snoring, head "
+                "tilted back on the pillow, wearing striped blue pyjamas. Grandmother lies next to him in the same bed, her head on "
+                "the pillow, tucked under the blanket up to her chest, wearing lilac pyjamas, eyes wide open looking up at the "
+                "ceiling, only mildly annoyed: a resigned, used-to-it expression with one eyebrow raised and a slight sly smirk, as "
+                "if she is quietly thinking up a clever plan. Fat ginger cat curled up asleep in a ball on the blanket at the very "
+                "foot of the bed. The grandmother has exactly the face of @Image1, the grandfather has exactly the face of @Image2 "
+                "(big ears, blue rectangular glasses, white goatee), the cat is exactly @Image3. No sweater, no apron, no frying pan.")
 PREFIX = ("Pixar-style 3D animated comedy, vertical 9:16, cozy bedroom at night, warm dim lamp light, consistent characters: "
           "skinny bald grandfather with wispy white hair, very big ears, blue rectangular glasses, white moustache and goatee; "
           "freckled grandmother with grey hair in a low bun and black hexagonal glasses with red-orange temples; fluffy fat ginger cat. "
@@ -164,10 +165,9 @@ def stage_start(a):
     bad = [n for n in CHARS if n not in refs or not os.path.exists(refs[n])]
     for n in bad:
         print(f"❌ не обрано або немає файлу референсу для «{n}» (--{n} N, файл output/refs/{n}_N.png)")
-    if not plan([("стартовий кадр 9:16 з 3 референсами", M_I2I, PRICE[M_I2I])], a.yes) or bad:
+    if not plan([("стартовий кадр 9:16: обличчя бабці й діда + кіт", M_I2I, PRICE[M_I2I])], a.yes) or bad:
         sys.exit(1 if bad and a.yes else 0)
-    res = run(M_I2I, {"prompt": START_PROMPT, "image_urls": [data_uri(p) for p in (refs["babcia"], faces["babcia"], refs["did"], faces["did"], refs["cat"])
-                                                     if os.path.exists(p)],
+    res = run(M_I2I, {"prompt": START_PROMPT, "image_urls": [data_uri(p) for p in (faces["babcia"], faces["did"], refs["cat"])],  # лише обличчя людей: одяг не з карток
                       "num_images": 1, "aspect_ratio": "9:16", "resolution": "2K", "output_format": "png"}, "start")
     fetch(res["images"][0]["url"], os.path.join(OUT, "start_frame.png"))
 
