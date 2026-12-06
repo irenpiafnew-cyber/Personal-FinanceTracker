@@ -91,7 +91,11 @@ EDL = [
 # Звуки на дії. Таймлайн після обрізки: part1 0–6.44 · part2 6.44–16.48 · part3 16.48–26.52
 # (файл, на якій секунді ролика, з якої секунди файлу, скільки звучить, гучність)
 MIX = [  # (звук, секунда фіналу, звідки у файлі, тривалість, гучність) — під EDL, розмічено покадрово
-    ("snore_build", 0.0, 0.3, 9.2, 1.0),     # хропе 0–9.5: хук, загальний план, ідея бабці
+    # хропіння — окремі хропки рівно на відкритий рот (розмічено по 0.2 с): 0.3–1.9, 2.7–4.5, 5.0–5.6
+    ("snore_build", 0.3, 0.4, 1.6, 1.0),     # хропок 1 (крупний план)
+    ("snore_build", 1.95, 2.4, 0.75, 0.6),   # вдих, поки рот закривається
+    ("snore_build", 2.7, 3.5, 1.8, 1.0),     # хропок 2 (загальний план, рот широко)
+    ("snore_build", 5.0, 7.5, 0.65, 1.0),    # хропок 3, далі тиша: дід усміхається, у бабці ідея
     ("water_pour", 9, 0.0, 2.4, 0.9),      # бабця ллє воду в рот → хропіння стихає
     ("crickets", 11, 0.0, 3.2, 0.4),       # тиша
     ("relieved_sigh", 11.5, 0.0, 1.5, 1.0),  # бабця лягає з полегшенням
@@ -300,7 +304,7 @@ def stage_build(a):
         fd = min(0.3, dur / 3)
         fc += (f"[{k}:a]aresample=48000,atrim={src}:{src + dur},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,"
                f"afade=t=out:st={dur - fd}:d={fd},volume={vol},adelay={int(at * 1000)}:all=1[a{j}];")
-    fc += "".join(f"[a{j}]" for j in range(len(MIX))) + f"amix=inputs={len(MIX)}:normalize=0:duration=longest,"
+    fc += "".join(f"[a{j}]" for j in range(len(MIX))) + f"amix=inputs={len(MIX)}:normalize=0:duration=longest,aresample=48000:async=1:first_pts=0,"  # доріжка з 0 с, навіть якщо перший звук пізніше
     fc += f"apad,atrim=0:{total:.3f},afade=t=out:st={total - 0.6:.3f}:d=0.6,loudnorm=I=-14:TP=-1.5:LRA=11[a]"
     dst = os.path.join(OUT, "hropinnia_final.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
