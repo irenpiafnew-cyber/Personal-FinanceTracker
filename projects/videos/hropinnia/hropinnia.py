@@ -145,7 +145,12 @@ def run(model, args, tag):
     """Черга fal: submit → опитування status_url → response_url. Запис у журнал ДО завантаження файлів."""
     sub = http("POST", f"{QUEUE}/{model}", args)
     rid, delay = sub["request_id"], 3
-    print(f"⏳ {tag}: {model} · request {rid}")
+    print(f"⏳ {tag}: {model} · request {rid}", flush=True)
+    # одразу на диск: якщо процес обірветься, оплачений результат можна забрати за цими адресами
+    pend = os.path.join(OUT, "pending.json")
+    allp = json.load(open(pend)) if os.path.exists(pend) else {}
+    allp[tag] = {"request_id": rid, "status_url": sub["status_url"], "response_url": sub["response_url"], "date": time.strftime("%Y-%m-%d %H:%M")}
+    json.dump(allp, open(pend, "w"), ensure_ascii=False, indent=2)
     while True:
         time.sleep(delay); delay = min(delay * 1.5, 20)
         st = http("GET", sub["status_url"])
