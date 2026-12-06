@@ -73,17 +73,18 @@ SFX = [
     ("running_steps", 19.0, 2.0, 1.0, "fast comedic running footsteps in slippers on wooden floor, cartoon"),
 ]
 
-# Монтаж (розмічено покадрово після генерації). Частина 1: перші 3.6 с дід ще не спить — вирізаємо.
-TRIM = {"part1": 3.6}
-TRIM_END = {"part1": 7.8}
-
-# Врізки крупного плану діда (безкоштовно, монтажем): (з якої секунди фіналу, звідки взяти, тривалість).
-# Коли камера від'їжджає і дід на краю кадру, на мить показуємо його рот на весь екран.
-CLOSE_CROP = "crop=675:1200:0:200,scale=1080:1920"   # ліва частина кадру 0–4 с, де дід
-CUTINS = [
-    (0.0, 0.0, 2.6),     # хук: перший кадр — дід хропе на весь екран
-    (6.6, 3.4, 1.0),     # кіт затуляє вуха → крупно, хто винен
-    (16.15, 2.9, 0.7),   # дід булькає крупно → потім кіт лякається
+# Монтаж — список сцен (розмічено покадрово): (частина, з секунди, до секунди, кроп або None).
+# Кроп = крупний план, вирізаний із кадру 1080x1916 (врізка).
+CLOSE_DID = "crop=675:1200:0:200"      # дід, лівий бік кадру part1
+CLOSE_BABCIA = "crop=675:1200:405:120"  # бабця, правий бік кадру part2
+EDL = [
+    ("part1", 3.6, 6.2, CLOSE_DID),     # хук: дід хропе на весь екран (до 3.6 він ще не спав — вирізано)
+    ("part1", 6.2, 7.8, None),          # загальний план: всі троє
+    ("part2", 0.0, 2.9, None),          # дід хропе в центрі, кіт ворушиться
+    ("part2", 2.9, 4.2, CLOSE_BABCIA),  # ідея! (тут дід розплющує очі — ховаємо врізкою)
+    ("part2", 6.0, 9.3, None),          # бабця наливає воду в рот
+    ("part2", 10.3, 12.0, None),        # тиша, бабця лягає й усміхається (9.3–10.3 дід з розплющеними очима — вирізано)
+    ("part3", 0.0, 10.0, None),         # уточнити після розмітки part3
 ]
 # Звуки на дії. Таймлайн після обрізки: part1 0–6.44 · part2 6.44–16.48 · part3 16.48–26.52
 # (файл, на якій секунді ролика, з якої секунди файлу, скільки звучить, гучність)
@@ -275,22 +276,22 @@ def stage_build(a):
     if miss:
         sys.exit("❌ бракує файлів:\n  " + "\n  ".join(os.path.relpath(m, HERE) for m in miss))
     ins, fc, total = [], "", 0.0
-    for i, (pid, p) in enumerate(parts):
-        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
-                                   capture_output=True, text=True).stdout)
-        t0 = TRIM.get(pid, 0.0); t1 = TRIM_END.get(pid, dur); total += t1 - t0
+    idx = {pid: n for n, (pid, _) in enumerate(parts)}
+    for _, p in parts:
         ins += ["-i", p]
-        fc += (f"[{i}:v]trim=start={t0}:end={t1},setpts=PTS-STARTPTS,fps=30,"
-               f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[v{i}];")
-    fc += "".join(f"[v{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=1:a=0[vb];"
-    n = len(CUTINS)
-    fc += f"[vb]split={n + 1}[base]" + "".join(f"[cs{c}]" for c in range(n)) + ";"
-    last = "base"
-    for c, (at, src, d) in enumerate(CUTINS):
-        fc += (f"[cs{c}]trim=start={src}:duration={d},setpts=PTS-STARTPTS+{at}/TB,{CLOSE_CROP},setsar=1[ci{c}];"
-               f"[{last}][ci{c}]overlay=enable='between(t,{at},{at + d - 0.001})':eof_action=pass[o{c}];")
-        last = f"o{c}"
-    fc += f"[{last}]null[v];"
+    use = {}
+    for pid, *_ in EDL:
+        use[pid] = use.get(pid, 0) + 1
+    for pid, n in use.items():
+        fc += f"[{idx[pid]}:v]fps=30,split={n}" + "".join(f"[{pid}_{c}]" for c in range(n)) + ";"
+    cnt = {}
+    for e, (pid, t0, t1, crop) in enumerate(EDL):
+        c = cnt.get(pid, 0); cnt[pid] = c + 1
+        cr = f"{crop}," if crop else ""
+        fc += (f"[{pid}_{c}]trim=start={t0}:end={t1},setpts=PTS-STARTPTS,{cr}"
+               f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[e{e}];")
+        total += t1 - t0
+    fc += "".join(f"[e{e}]" for e in range(len(EDL))) + f"concat=n={len(EDL)}:v=1:a=0[v];"
     for j, (sid, at, src, dur, vol) in enumerate(MIX):
         k = len(parts) + j
         ins += ["-i", os.path.join(OUT, "sfx", f"{sid}.mp3")]
