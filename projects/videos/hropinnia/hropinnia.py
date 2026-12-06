@@ -39,12 +39,18 @@ START_PROMPT = ("Pixar-style 3D, cozy bedroom at night, warm dim bedside lamp, v
                 "if she is quietly thinking up a clever plan. Fat ginger cat curled up asleep in a ball on the blanket at the very "
                 "foot of the bed. The grandmother has exactly the face of @Image1, the grandfather has exactly the face of @Image2 "
                 "(big ears, blue rectangular glasses, white goatee), the cat is exactly @Image3. No sweater, no apron, no frying pan.")
+EDIT_PROMPT = ("Edit @Image1, keep everything else exactly the same: same bedroom, lamp, lighting, camera angle, composition, "
+               "the grandmother's face, glasses and her expression (eyes wide open, one eyebrow raised, slight sly smirk). Changes only: "
+               "1) the grandfather (face as in @Image3: big ears, blue rectangular glasses, white goatee) is deeply asleep: eyes firmly "
+               "closed, mouth wide open, snoring, head tilted back on the pillow; he wears striped blue pyjamas instead of the sweater. "
+               "2) the grandmother (face as in @Image2) wears lilac pyjamas instead of the blouse and apron. "
+               "3) the ginger cat is curled up in a ball, asleep, at the very foot of the bed. Two separate people. Vertical 9:16.")
 PREFIX = ("Pixar-style 3D animated comedy, vertical 9:16, cozy bedroom at night, warm dim lamp light, consistent characters: "
           "skinny bald grandfather with wispy white hair, very big ears, blue rectangular glasses, white moustache and goatee; "
           "freckled grandmother with grey hair in a low bun and black hexagonal glasses with red-orange temples; fluffy fat ginger cat. "
           "Slapstick timing, expressive faces, no text, no subtitles. ")
 PARTS = [
-    ("part1", "Grandfather snoring extremely loudly, curtains shaking, glass of water bouncing on the nightstand. Then close-up of grandmother lying awake, round wide-open eyes behind her glasses, mouth closed, only mildly annoyed and used to it, a sly thoughtful look as if planning something; the ginger cat covers its ears with its paws."),
+    ("part1", "Grandfather, eyes closed and fast asleep, snoring extremely loudly with his mouth wide open, curtains shaking, glass of water bouncing on the nightstand. Then close-up of grandmother lying awake, round wide-open eyes behind her glasses, mouth closed, only mildly annoyed and used to it, a sly thoughtful look as if planning something; the ginger cat covers its ears with its paws."),
     ("part2", "Grandmother carefully pours a little water from the glass into grandfather's open mouth, he goes silent, she exhales with relief, lies back down, closes her eyes and smiles peacefully."),
     ("part3", "Suddenly grandfather makes a huge loud gargling snore, cheeks puffing, water bubbling. Grandmother jumps out of bed in shock and runs out of the room, the ginger cat runs after her carrying a pillow in its mouth. Grandfather keeps sleeping, smacking his lips happily."),
 ]
@@ -167,6 +173,12 @@ def stage_start(a):
         print(f"❌ не обрано або немає файлу референсу для «{n}» (--{n} N, файл output/refs/{n}_N.png)")
     if not plan([("стартовий кадр 9:16: обличчя бабці й діда + кіт", M_I2I, PRICE[M_I2I])], a.yes) or bad:
         sys.exit(1 if bad and a.yes else 0)
+    if a.edit_from:  # правка вдалого кадру замість генерації з нуля
+        base = os.path.join(OUT, a.edit_from)
+        res = run(M_I2I, {"prompt": EDIT_PROMPT, "image_urls": [data_uri(base), data_uri(faces["babcia"]), data_uri(faces["did"])],
+                          "num_images": 1, "aspect_ratio": "9:16", "resolution": "2K", "output_format": "png"}, f"start/edit:{a.edit_from}")
+        fetch(res["images"][0]["url"], os.path.join(OUT, "start_frame.png"))
+        return
     res = run(M_I2I, {"prompt": START_PROMPT, "image_urls": [data_uri(p) for p in (faces["babcia"], faces["did"], refs["cat"])],  # лише обличчя людей: одяг не з карток
                       "num_images": 1, "aspect_ratio": "9:16", "resolution": "2K", "output_format": "png"}, "start")
     fetch(res["images"][0]["url"], os.path.join(OUT, "start_frame.png"))
@@ -247,6 +259,7 @@ def main():
     ap.add_argument("--yes", action="store_true", help="платний запуск (після підтвердження)")
     for n in CHARS:
         ap.add_argument(f"--{n}", type=int, choices=range(1, N_VARIANTS + 1), help=f"обраний варіант «{n}»")
+    ap.add_argument("--edit-from", help="етап start: відредагувати готовий кадр з output/ (напр. start_frame_v2.png)")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     if not shutil.which("ffmpeg"):
