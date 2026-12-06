@@ -66,6 +66,23 @@ SFX = [
     ("lip_smack", 28.0, 2.0, 0.9, "happy sleepy lip smacking, cartoon"),
 ]
 
+# Монтаж (розмічено покадрово після генерації). Частина 1: перші 3.6 с дід ще не спить — вирізаємо.
+TRIM = {"part1": 3.6}
+# Звуки на дії. Таймлайн після обрізки: part1 0–6.44 · part2 6.44–16.48 · part3 16.48–26.52
+# (файл, на якій секунді ролика, з якої секунди файлу, скільки звучить, гучність)
+MIX = [
+    ("snore_build", 0.0, 0.0, 8.9, 1.0),     # дід хропе, рот відкритий
+    ("snore_build", 8.8, 3.55, 1.5, 1.0),    # хропе ще в частині 2, поки бабця бере склянку
+    ("water_pour", 10.25, 0.0, 2.4, 0.9),    # бабця ллє воду в рот (part2 3.8–5.8)
+    ("crickets", 12.3, 0.0, 4.2, 0.4),       # тиша — лише цвіркуни
+    ("relieved_sigh", 12.9, 0.0, 1.5, 1.0),  # бабця видихає з полегшенням (part2 6.5)
+    ("gargle_snore", 16.48, 0.0, 2.3, 1.0),  # дід булькає (part3 0–2)
+    ("run_door", 18.9, 0.0, 3.0, 1.0),       # бабця вистрибує й тікає, кіт з подушкою, двері
+    ("crickets", 21.3, 0.0, 5.2, 0.3),       # знову тихо
+    ("lip_smack", 22.0, 0.0, 2.0, 1.0),      # крупний план: щоки, плямкання (part3 5.5)
+    ("lip_smack", 24.2, 0.0, 2.0, 0.9),      # щаслива усмішка
+]
+
 
 def key():
     k = os.environ.get("FAL_KEY")
@@ -221,36 +238,42 @@ def stage_sfx(a):
 
 
 def stage_build(a):
-    parts = [os.path.join(OUT, "parts", f"{pid}.mp4") for pid, _ in PARTS]
-    sfx = [(os.path.join(OUT, "sfx", f"{sid}.mp3"), t0, vol) for sid, t0, _, vol, _ in SFX]
-    miss = [p for p in parts + [s[0] for s in sfx] if not os.path.exists(p)]
+    parts = [(pid, os.path.join(OUT, "parts", f"{pid}.mp4")) for pid, _ in PARTS]
+    need = [p for _, p in parts] + sorted({os.path.join(OUT, "sfx", f"{m[0]}.mp3") for m in MIX})
+    miss = [p for p in need if not os.path.exists(p)]
     if miss:
         sys.exit("❌ бракує файлів:\n  " + "\n  ".join(os.path.relpath(m, HERE) for m in miss))
-    ins, fc = [], ""
-    for i, p in enumerate(parts):
+    ins, fc, total = [], "", 0.0
+    for i, (pid, p) in enumerate(parts):
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
+                                   capture_output=True, text=True).stdout)
+        t0 = TRIM.get(pid, 0.0); total += dur - t0
         ins += ["-i", p]
-        fc += f"[{i}:v]fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[v{i}];"
+        fc += (f"[{i}:v]trim=start={t0},setpts=PTS-STARTPTS,fps=30,"
+               f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[v{i}];")
     fc += "".join(f"[v{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=1:a=0[v];"
-    for j, (p, t0, vol) in enumerate(sfx):
+    for j, (sid, at, src, dur, vol) in enumerate(MIX):
         k = len(parts) + j
-        ins += ["-i", p]
-        fc += f"[{k}:a]aresample=48000,volume={vol},adelay={int(t0 * 1000)}:all=1[a{j}];"
-    fc += "".join(f"[a{j}]" for j in range(len(sfx))) + f"amix=inputs={len(sfx)}:normalize=0:duration=longest,"
-    fc += f"atrim=0:{len(parts) * PART_SECONDS},afade=t=out:st={len(parts) * PART_SECONDS - 0.8}:d=0.8,loudnorm=I=-14:TP=-1.5:LRA=11[a]"
+        ins += ["-i", os.path.join(OUT, "sfx", f"{sid}.mp3")]
+        fd = min(0.3, dur / 3)
+        fc += (f"[{k}:a]aresample=48000,atrim={src}:{src + dur},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,"
+               f"afade=t=out:st={dur - fd}:d={fd},volume={vol},adelay={int(at * 1000)}:all=1[a{j}];")
+    fc += "".join(f"[a{j}]" for j in range(len(MIX))) + f"amix=inputs={len(MIX)}:normalize=0:duration=longest,"
+    fc += f"apad,atrim=0:{total:.3f},afade=t=out:st={total - 0.6:.3f}:d=0.6,loudnorm=I=-14:TP=-1.5:LRA=11[a]"
     dst = os.path.join(OUT, "hropinnia_final.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
                     "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-                    "-ar", "48000", "-shortest", "-movflags", "+faststart", dst], check=True)
+                    "-ar", "48000", "-t", f"{total:.3f}", "-movflags", "+faststart", dst], check=True)
     pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name,width,height",
                                     "-of", "json", dst], capture_output=True, text=True).stdout)
     dur = float(pr["format"]["duration"])
-    print(f"✅ {os.path.relpath(dst, HERE)} · {dur:.2f} с · " + ", ".join(
+    print(f"✅ {os.path.relpath(dst, HERE)} · {dur:.2f} с (очікувано {total:.2f}) · " + ", ".join(
         f"{s['codec_name']}" + (f" {s['width']}x{s['height']}" if 'width' in s else "") for s in pr["streams"]))
-    print("⚠️ тривалість не ~30 с!" if abs(dur - 30) > 1 else "Тривалість ок (≈30 с).")
     print("\nУсі файли в output/:")
     for root, _, files in sorted(os.walk(OUT)):
         for f in sorted(files):
-            print("  " + os.path.relpath(os.path.join(root, f), HERE))
+            if "/tmp" not in root:
+                print("  " + os.path.relpath(os.path.join(root, f), HERE))
 
 
 def main():
