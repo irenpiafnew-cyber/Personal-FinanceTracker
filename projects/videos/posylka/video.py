@@ -38,6 +38,12 @@ CLIPS = {
                (2, "Wide shot of the kitchen: a GIGANTIC refrigerator-size cardboard box, taller than the grandparents; the grandfather climbs on a stool and sits on its lid to close it, the lid springs up and bounces him into the air, the grandmother laughs."),
                (2, "Medium-wide shot: the grandfather wraps the gigantic box with packing tape; the fat ginger cat jumps clearly into the gap at the top of the gigantic box, only its fluffy tail sticks out and then disappears inside."),
            ]},
+    "A3": {"start": "masters/A3_start.png", "look": LOOK,
+           "summary": "Cozy village kitchen in the evening. The grandparents pack a GIGANTIC refrigerator-size cardboard box, taller than them, for their daughter who lives far away. Static camera, all three characters stay in frame.",
+           "shots": [
+               (2, "Wide shot: the grandfather on the wooden stool leans over and presses the lid flaps of the gigantic box down with both hands, the flaps spring back up and bounce him, he wobbles on the stool; the grandmother laughs, hands on her cheeks."),
+               (2, "Same wide shot: while the grandfather pulls a long strip of packing tape, the fat ginger cat leaps from the chair high into the open top of the gigantic box; its fluffy tail sticks out for a moment and disappears inside. Nobody notices."),
+           ]},
     "B": {"start": "masters/post.png", "look": LOOK,
           "summary": "Small post office. The grandparents send a gigantic parcel; a young clerk is shocked.",
           "shots": [
