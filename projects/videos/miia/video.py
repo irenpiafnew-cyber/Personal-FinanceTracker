@@ -20,7 +20,7 @@ CLIPS = {
         (3, "She starts bouncy steps in place on the beat, shoulders popping up and down one after another, snapping her fingers."),
         (2, "Three light tiptoe steps to the side with delicate wavy hands, flirty smile."),
         (2, "She does a full spin on one foot, the pleated skirt flares out beautifully."),
-        (3, "Playful robot doll moves: sharp stops of arms and head on every beat."),
+        (3, "Playful puppet-like moves: sharp stops of arms and head on every beat, she stays the same knitted girl."),
         (3, "A high kick forward, then a confident catwalk step with one hand on her hip."),
     ],
     "D2": [
