@@ -55,10 +55,9 @@ CLIPS = {
     "V": {"start": "masters/flat_1.png", "look": DAUGHTER + "Pixar-style 3D animated film, vertical 9:16, cinematic, no text, no subtitles. ",
           "summary": "Small rented apartment in a foreign city at night, rain on the window. The daughter, alone and tired, opens the parcel from her parents.",
           "shots": [
-              (2, "Wide shot: the young woman comes home from work, wet from the rain, alone; city lights and rain behind the big window."),
               (2, "Medium shot: she finds the gigantic refrigerator-size cardboard parcel, taller than her, in the middle of the room and cuts the tape open with her keys, surprised."),
               (2, "Close-up: warm golden light pours out of the open box onto her face; she pulls out a jar of jam wrapped in a man's grey wool sock and laughs."),
-              (2, "Close-up: she holds the small wooden-framed photo of her elderly parents as they are now (grey-haired grandmother in black hexagonal glasses, bald grandfather with big ears and blue glasses); her smile trembles, tears in her eyes, she presses it to her heart."),
+              (2, "Close-up: she holds a small wooden-framed photo turned away from the camera, we see only the back of the frame; her smile trembles, tears in her eyes, she presses it to her heart."),
               (2, "Medium shot: she sits on the floor in hand-knitted wool socks wrapped in a blanket next to the box, hugging a jar, tangerines and a candle around, cozy."),
               (2, "Medium shot: a fat fluffy ginger cat pops out of the box with a dumpling in its mouth and winks at the camera; she laughs through tears."),
           ]},
