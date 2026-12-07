@@ -44,7 +44,7 @@ CLIPS = {
               (2, "Wide shot: the young woman comes home from work, wet from the rain, alone; city lights and rain behind the big window."),
               (2, "Medium shot: she finds the gigantic cardboard parcel in the middle of the room and cuts the tape open with her keys, surprised."),
               (2, "Close-up: warm golden light pours out of the open box onto her face; she pulls out a jar of jam wrapped in a man's grey wool sock and laughs."),
-              (2, "Close-up: she holds a small framed photo of her elderly parents, her smile trembles, tears in her eyes, she presses it to her heart."),
+              (2, "Close-up: she holds the small wooden-framed old photo of a young smiling couple (a dark-haired man in a suit and a brown-haired woman) — her parents when they were young; her smile trembles, tears in her eyes, she presses it to her heart."),
               (2, "Medium shot: she sits on the floor in hand-knitted wool socks wrapped in a blanket next to the box, hugging a jar, tangerines and a candle around, cozy."),
               (2, "Medium shot: a fat fluffy ginger cat pops out of the box with a dumpling in its mouth and winks at the camera; she laughs through tears."),
           ]},
