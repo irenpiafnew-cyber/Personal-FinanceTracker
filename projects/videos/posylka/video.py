@@ -30,6 +30,14 @@ CLIPS = {
               (2, "Medium shot: the box will not close, the grandfather sits on the lid, it springs up and bounces him into the air, the grandmother laughs."),
               (2, "Medium shot: the grandfather wraps the box with packing tape and tapes his own sleeve to it; behind them the ginger cat slips into a gap of the box, its tail disappears."),
           ]},
+    # A2 замінює 4–10 с кліпу А: стара коробка замала → велетенська коробка з-під холодильника; фото батьків такими, як зараз
+    "A2": {"start": "masters/A2_start_1.png", "look": LOOK,
+           "summary": "Cozy village kitchen in the evening. The old box was too small, so the grandparents now pack a GIGANTIC refrigerator-size cardboard box, taller than them, for their daughter who lives far away.",
+           "shots": [
+               (2, "Close-up: the grandmother's hands gently place the small wooden-framed photo of the elderly couple on top of the jars inside the gigantic box and stroke it with one finger, tender sad smile."),
+               (2, "Wide shot of the kitchen: a GIGANTIC refrigerator-size cardboard box, taller than the grandparents; the grandfather climbs on a stool and sits on its lid to close it, the lid springs up and bounces him into the air, the grandmother laughs."),
+               (2, "Medium-wide shot: the grandfather wraps the gigantic box with packing tape; the fat ginger cat jumps clearly into the gap at the top of the gigantic box, only its fluffy tail sticks out and then disappears inside."),
+           ]},
     "B": {"start": "masters/post.png", "look": LOOK,
           "summary": "Small post office. The grandparents send a gigantic parcel; a young clerk is shocked.",
           "shots": [
@@ -42,9 +50,9 @@ CLIPS = {
           "summary": "Small rented apartment in a foreign city at night, rain on the window. The daughter, alone and tired, opens the parcel from her parents.",
           "shots": [
               (2, "Wide shot: the young woman comes home from work, wet from the rain, alone; city lights and rain behind the big window."),
-              (2, "Medium shot: she finds the gigantic cardboard parcel in the middle of the room and cuts the tape open with her keys, surprised."),
+              (2, "Medium shot: she finds the gigantic refrigerator-size cardboard parcel, taller than her, in the middle of the room and cuts the tape open with her keys, surprised."),
               (2, "Close-up: warm golden light pours out of the open box onto her face; she pulls out a jar of jam wrapped in a man's grey wool sock and laughs."),
-              (2, "Close-up: she holds the small wooden-framed old photo of a young smiling couple (a dark-haired man in a suit and a brown-haired woman) — her parents when they were young; her smile trembles, tears in her eyes, she presses it to her heart."),
+              (2, "Close-up: she holds the small wooden-framed photo of her elderly parents as they are now (grey-haired grandmother in black hexagonal glasses, bald grandfather with big ears and blue glasses); her smile trembles, tears in her eyes, she presses it to her heart."),
               (2, "Medium shot: she sits on the floor in hand-knitted wool socks wrapped in a blanket next to the box, hugging a jar, tangerines and a candle around, cozy."),
               (2, "Medium shot: a fat fluffy ginger cat pops out of the box with a dumpling in its mouth and winks at the camera; she laughs through tears."),
           ]},
